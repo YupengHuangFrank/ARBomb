@@ -1,0 +1,342 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`bomb generation > CLASSIC-00 team A round 1 snapshot 1`] = `
+{
+  "attempt": 1,
+  "code": "CLASSIC-00",
+  "edgework": {
+    "batteries": {
+      "left": 0,
+      "right": 1,
+    },
+    "lit": {
+      "ICE": true,
+      "VOX": true,
+    },
+    "serial": "AEFP85",
+  },
+  "keypad": [
+    "Moon",
+    "Eye",
+    "Star",
+    "Fork",
+  ],
+  "modules": [
+    "wires",
+    "keypad",
+    "pulse",
+  ],
+  "pulse": [
+    "blue",
+    "red",
+    "white",
+  ],
+  "round": 1,
+  "slots": [
+    "blank",
+    "blank",
+    "keypad",
+    "wires",
+    "timer",
+    "pulse",
+  ],
+  "team": "A",
+  "wires": [
+    "red",
+    "blue",
+    "blue",
+    "white",
+  ],
+}
+`;
+
+exports[`bomb generation > CLASSIC-00 team A round 2 snapshot 1`] = `
+{
+  "attempt": 1,
+  "code": "CLASSIC-00",
+  "edgework": {
+    "batteries": {
+      "left": 0,
+      "right": 0,
+    },
+    "lit": {
+      "ICE": false,
+      "VOX": false,
+    },
+    "serial": "RP3H49",
+  },
+  "gyro": {
+    "offsetDeg": 208,
+    "order": [
+      "blue",
+      "yellow",
+      "red",
+    ],
+  },
+  "keypad": [
+    "Comb",
+    "Waves",
+    "Star",
+    "Ladder",
+  ],
+  "modules": [
+    "wires",
+    "keypad",
+    "pulse",
+    "gyro",
+  ],
+  "pulse": [
+    "white",
+    "white",
+    "blue",
+  ],
+  "round": 2,
+  "slots": [
+    "gyro",
+    "wires",
+    "pulse",
+    "keypad",
+    "timer",
+    "blank",
+  ],
+  "team": "A",
+  "wires": [
+    "blue",
+    "red",
+    "black",
+  ],
+}
+`;
+
+exports[`bomb generation > CLASSIC-00 team A round 3 snapshot 1`] = `
+{
+  "attempt": 1,
+  "code": "CLASSIC-00",
+  "edgework": {
+    "batteries": {
+      "left": 0,
+      "right": 1,
+    },
+    "lit": {
+      "ICE": true,
+      "VOX": true,
+    },
+    "serial": "7RF6V4",
+  },
+  "gyro": {
+    "offsetDeg": 90,
+    "order": [
+      "red",
+      "yellow",
+      "blue",
+    ],
+  },
+  "keypad": [
+    "Ladder",
+    "Moon",
+    "Spiral",
+    "Anchor",
+  ],
+  "modules": [
+    "wires",
+    "keypad",
+    "pulse",
+    "gyro",
+    "toollock",
+  ],
+  "pulse": [
+    "blue",
+    "blue",
+    "white",
+  ],
+  "round": 3,
+  "slots": [
+    "keypad",
+    "wires",
+    "gyro",
+    "toollock",
+    "timer",
+    "pulse",
+  ],
+  "team": "A",
+  "toollock": "bolt",
+  "wires": [
+    "white",
+    "white",
+    "white",
+    "white",
+    "blue",
+  ],
+}
+`;
+
+exports[`bomb generation > CLASSIC-00 team B round 1 snapshot 1`] = `
+{
+  "attempt": 1,
+  "code": "CLASSIC-00",
+  "edgework": {
+    "batteries": {
+      "left": 1,
+      "right": 0,
+    },
+    "lit": {
+      "ICE": true,
+      "VOX": true,
+    },
+    "serial": "8DW1K2",
+  },
+  "keypad": [
+    "Eye",
+    "Star",
+    "Comb",
+    "Bowtie",
+  ],
+  "modules": [
+    "wires",
+    "keypad",
+    "pulse",
+  ],
+  "pulse": [
+    "blue",
+    "red",
+    "white",
+  ],
+  "round": 1,
+  "slots": [
+    "wires",
+    "blank",
+    "pulse",
+    "blank",
+    "timer",
+    "keypad",
+  ],
+  "team": "B",
+  "wires": [
+    "blue",
+    "red",
+    "black",
+    "white",
+  ],
+}
+`;
+
+exports[`bomb generation > CLASSIC-00 team B round 2 snapshot 1`] = `
+{
+  "attempt": 1,
+  "code": "CLASSIC-00",
+  "edgework": {
+    "batteries": {
+      "left": 1,
+      "right": 0,
+    },
+    "lit": {
+      "ICE": true,
+      "VOX": false,
+    },
+    "serial": "B1U196",
+  },
+  "gyro": {
+    "offsetDeg": 122,
+    "order": [
+      "red",
+      "yellow",
+      "blue",
+    ],
+  },
+  "keypad": [
+    "Star",
+    "Moon",
+    "Kite",
+    "Eye",
+  ],
+  "modules": [
+    "wires",
+    "keypad",
+    "pulse",
+    "gyro",
+  ],
+  "pulse": [
+    "white",
+    "blue",
+    "red",
+  ],
+  "round": 2,
+  "slots": [
+    "blank",
+    "gyro",
+    "keypad",
+    "wires",
+    "timer",
+    "pulse",
+  ],
+  "team": "B",
+  "wires": [
+    "white",
+    "yellow",
+    "black",
+    "red",
+  ],
+}
+`;
+
+exports[`bomb generation > CLASSIC-00 team B round 3 snapshot 1`] = `
+{
+  "attempt": 1,
+  "code": "CLASSIC-00",
+  "edgework": {
+    "batteries": {
+      "left": 0,
+      "right": 0,
+    },
+    "lit": {
+      "ICE": true,
+      "VOX": true,
+    },
+    "serial": "MFQUL9",
+  },
+  "gyro": {
+    "offsetDeg": 205,
+    "order": [
+      "blue",
+      "yellow",
+      "red",
+    ],
+  },
+  "keypad": [
+    "Spiral",
+    "Anchor",
+    "Star",
+    "Kite",
+  ],
+  "modules": [
+    "wires",
+    "keypad",
+    "pulse",
+    "gyro",
+    "toollock",
+  ],
+  "pulse": [
+    "blue",
+    "blue",
+    "white",
+  ],
+  "round": 3,
+  "slots": [
+    "wires",
+    "toollock",
+    "pulse",
+    "gyro",
+    "timer",
+    "keypad",
+  ],
+  "team": "B",
+  "toollock": "eye",
+  "wires": [
+    "white",
+    "yellow",
+    "red",
+    "blue",
+    "red",
+  ],
+}
+`;

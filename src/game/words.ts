@@ -1,0 +1,12 @@
+// SPEC Appendix A.
+export const CODE_WORDS = [
+  'FROST', 'SLEET', 'EMBER', 'PINE', 'CEDAR', 'MAPLE', 'BIRCH', 'AURORA', 'CANDLE', 'COCOA',
+  'SPRUCE', 'HOLLY', 'NORTH', 'POLAR', 'GLACIER', 'BLIZZARD', 'IGLOO', 'MITTEN', 'SCARF', 'SLED',
+  'SNOWY', 'TUNDRA', 'WINTER', 'CRYSTAL', 'COMET', 'ORBIT', 'LANTERN', 'BEACON', 'HARBOR', 'SUMMIT',
+] as const;
+
+export const CHECK_WORDS = [
+  'OTTER', 'RAVEN', 'BISON', 'HERON', 'MOOSE', 'LYNX', 'WALRUS', 'BEAVER', 'FALCON', 'BADGER',
+  'ORCA', 'PUFFIN', 'COYOTE', 'MARTEN', 'CARIBOU', 'PLOVER', 'TURTLE', 'SALMON', 'WREN', 'ROBIN',
+  'SPARROW', 'HAWK', 'EAGLE', 'OWL', 'FOX', 'HARE', 'ELK', 'MINK', 'SEAL', 'CRANE', 'GOOSE', 'LOON',
+] as const;
