@@ -1,0 +1,30 @@
+/* Plates, tool cards and score sheet, landscape (SPEC 25.1). Page content box: 10 x 7.5 in. */
+@page { size: letter landscape; margin: 0.5in; }
+
+.page { width: 10in; height: 7.45in; }
+.page.plate { height: 7.5in; }
+.plate-img { display: block; width: 10in; height: 7.5in; }
+
+/* Tool cards: 3 x 2 cards of 2.5 x 3.5 in with dashed cut lines. */
+.page.cards { display: flex; gap: 0.3in; align-items: flex-start; }
+.card-grid { margin: 1px; display: grid; grid-template-columns: repeat(3, 2.5in); grid-template-rows: repeat(2, 3.5in); flex: none; }
+.card { width: 2.5in; height: 3.5in; outline: 1px dashed #111; outline-offset: 0; }
+.card-img { display: block; width: 2.5in; height: 3.5in; }
+.card-side { padding-top: 0.2in; font-size: 11pt; }
+.card-side h2 { font-size: 16pt; }
+
+/* Score sheet */
+.score h1 { font-size: 20pt; border-bottom: 3px solid #111; padding-bottom: 6px; margin-bottom: 14px; }
+.codebox { display: flex; gap: 0.6in; margin-bottom: 4px; }
+.codebox > div { border: 3px solid #111; border-radius: 8px; padding: 6px 20px 10px; }
+.codebox .lbl { display: block; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.08em; color: #333; }
+.codebox .big { display: block; font-size: 32pt; font-weight: 800; letter-spacing: 0.04em; font-family: Consolas, 'Courier New', monospace; }
+.stable { border-collapse: collapse; width: 100%; margin: 14px 0 12px; }
+.stable th, .stable td { border: 1.5px solid #111; padding: 6px 8px; text-align: center; }
+.stable thead th { background: #e4e4e4; font-size: 10.5pt; }
+.stable thead th.team { font-size: 14pt; }
+.stable tbody th { text-align: left; width: 1.2in; font-size: 12pt; }
+.stable tbody td, .stable tbody th { height: 0.62in; }
+.stable td:nth-child(4), .stable th.team:nth-child(2) { border-right-width: 3px; }
+.stable tr.total th, .stable tr.total td { border-top-width: 3px; font-weight: 800; }
+.scoring { font-size: 10pt; }

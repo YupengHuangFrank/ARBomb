@@ -1,0 +1,83 @@
+/* Expert manual, portrait (SPEC 25.2). Page content box: 7.5 x 10 in. */
+@page { size: letter; margin: 0.5in; }
+
+.page { width: 7.5in; height: 9.95in; display: flex; flex-direction: column; }
+.ph {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2.5px solid #111;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.ph .role { font-size: 11pt; letter-spacing: 0.03em; }
+.ph .ptitle { font-size: 14pt; }
+.body { flex: 1 1 auto; min-height: 0; }
+.pf {
+  border-top: 1px solid #111;
+  padding-top: 4px;
+  margin-top: 6px;
+  font-size: 8.5pt;
+  text-align: center;
+}
+h2 { font-size: 15pt; margin-top: 0.2em; }
+h3 { font-size: 11.5pt; margin-top: 0.5em; }
+.rule {
+  font-size: 12pt;
+  font-weight: 700;
+  border-left: 5px solid #111;
+  padding: 4px 0 4px 10px;
+  margin: 10px 0;
+}
+
+/* Twist box */
+.twist { border: 2.5px solid #111; border-radius: 6px; padding: 7px 12px 4px; margin-bottom: 10px; background: #f2f2f2; }
+.twist h3 { margin: 0 0 3px; font-size: 11.5pt; }
+.twist ul { list-style: none; padding: 0; margin: 0 0 3px; }
+.twist li { margin: 1px 0; }
+
+/* Page 1: wires */
+.wgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0; }
+.wgrid svg { width: 100%; height: auto; display: block; }
+.sentences { margin-top: 8px; font-size: 8.8pt; line-height: 1.28; }
+.sentences h4 { font-size: 9.5pt; margin: 0 0 2px; }
+.sentences ol { padding-left: 1.2em; margin: 0; }
+.sentences li { margin-bottom: 2px; }
+
+/* Page 2: keypad */
+.ggrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 14px; }
+.gcell { border: 2px solid #111; border-radius: 6px; padding: 10px 4px 8px; text-align: center; }
+.gcell svg { display: block; margin: 0 auto 4px; }
+.gname { font-size: 11pt; font-weight: 600; }
+.gnum { font-size: 24pt; font-weight: 800; line-height: 1.1; }
+
+/* Page 3: pulse */
+.blink { display: block; margin: 4px 0 10px; max-width: 100%; height: auto; }
+.ptable, .gtable, .ltable { border-collapse: collapse; width: 100%; margin: 8px 0; }
+.ptable th, .ptable td, .gtable th, .gtable td, .ltable th, .ltable td { border: 1.5px solid #111; padding: 6px 10px; text-align: left; }
+.ptable thead th, .gtable thead th, .ltable thead th { background: #e4e4e4; }
+.ptable td { font-size: 12pt; }
+.ptable .dash { margin: 0 0.4em; }
+.ptable .freq { font-size: 17pt; font-weight: 800; font-family: Consolas, 'Courier New', monospace; text-align: center; width: 1.6in; }
+
+/* Page 4: edgework */
+.edge { display: block; margin: 4px auto 6px; max-width: 100%; height: auto; }
+.edgelist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.edgelist > div { border: 1.5px solid #111; border-radius: 6px; padding: 6px 10px; }
+.edgelist h3 { margin-top: 0; }
+.edgelist ul { padding-left: 1.1em; margin: 0; }
+
+/* Page 5: gyro */
+.gyro-top { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: start; }
+.gtable td { font-size: 12pt; }
+.gtable td:first-child { width: 1.9in; font-weight: 700; }
+
+/* Page 6: tool lock */
+.licons { display: flex; justify-content: space-around; margin: 10px 0 14px; }
+.licon { text-align: center; border: 2px solid #111; border-radius: 10px; padding: 14px 24px 8px; }
+.lname { font-size: 14pt; font-weight: 700; margin-top: 4px; }
+.ltable th svg { vertical-align: middle; margin-right: 10px; }
+.ltable tbody th { font-size: 13pt; width: 2in; }
+.ltable td { font-size: 17pt; font-weight: 800; text-align: center; }
+.ltable thead th:not(:first-child) { text-align: center; font-size: 12pt; }

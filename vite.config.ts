@@ -9,6 +9,16 @@ export default defineConfig({
   base: './',
   plugins: plainHttp ? [] : [basicSsl()],
   server: { port: 5173 },
+  // Pre-bundle everything up front so the dev server never reloads mid-session (and mid-test).
+  optimizeDeps: {
+    include: [
+      'three',
+      'three/examples/jsm/geometries/RoundedBoxGeometry.js',
+      'three/examples/jsm/controls/OrbitControls.js',
+      'three/examples/jsm/loaders/GLTFLoader.js',
+      'three/addons/renderers/CSS3DRenderer.js',
+    ],
+  },
   preview: { port: 4173 },
   build: {
     target: 'es2020',

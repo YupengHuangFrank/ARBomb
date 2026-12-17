@@ -4,3 +4,25 @@ Choices not covered by `SPEC.md`, one line each: `date · section · decision ·
 
 - 2026-12-17 · 3 · Vite dev/preview drop the basic-ssl plugin when `ARBOMB_HTTP=1` (used by Playwright and headless scripts) · `http://localhost` is already a secure context, and self-signed HTTPS complicates headless automation.
 - 2026-12-17 · 3 · `tsconfig` type-checks `src/` and `tests/unit/` only; Playwright specs and config files are transpiled by their own runners · avoids adding `@types/node`, which section 3 does not list.
+- 2026-12-17 · 25.2 · Glyph grid keeps the fixed GLYPHS order (not sorted by number) · same shape sits in the same place in every manual
+- 2026-12-17 · 25.2 · Wires map shows each check as 'CHECK n: IS THIS TRUE?' with conditions, YES arrow to the action, NO arrow down; full rule sentences printed under the map as text · keeps the map compact and the sentences searchable/testable
+- 2026-12-17 · 25.2 · Page 4 adds a top-down bomb sketch (serial back, batteries left/right, ICE/VOX front, FRONT = black bar on the plate) · visual aid for the edgework text already in SPEC 10.1/25.2
+- 2026-12-17 · 25.1 · Score sheet lists the SPEC 9.4 scoring rules under the table · players record scores by hand
+- 2026-12-17 · 25 · Missing/invalid ?code falls back to CLASSIC-00 with a red screen-only note · per task brief
+- 2026-12-17 · 26.3 · print e2e uses page.pdf({ preferCSSPageSize: true, printBackground: true }) · without it Playwright ignores @page landscape
+- 2026-12-17 · 30 · .glb is exported standard Y-up; `loadCasing` rotates +90° about X and scales 1/0.254 · keeps the file correct in any glTF viewer while giving Z-up bomb space in game.
+- 2026-12-17 · 30 · Anchors are returned unparented, identity rotation, position in bomb space (not children of the scaled model) · attaching modules to them never inherits the 1/0.254 scale or axis rotation.
+- 2026-12-17 · 30 · Serial, battery and indicator anchors sit on their face at mid-height z = 0.07 · SPEC gives x/y only for these; face centre height is the neutral attach point.
+- 2026-12-17 · 30 · `loadCasing` returns null if `Casing` or any of the 15 anchors is missing · a restyled model that lost an anchor falls back to the procedural casing instead of breaking.
+- 2026-12-17 · 30 · Casing detail: two overlapping bevelled shells give a lid seam at z ≈ 0.03, plus 8 hex bolts (2nd material `BoltSteel` #9aa3ab) on the side faces outside edgework zones; top face flat · rugged look without touching slot or edgework areas.
+- 2026-12-17 · 24 · Shape outlines are 3 px at compile size, not 2 px · section 24 also says no line thinner than 3 px at compile size; the stricter rule wins.
+- 2026-12-17 · 11.2 · Key glyphs use stroke width 8 on the 100-unit grid (Appendix B), not 10 · at 10 the Spiral clogs into a blob on the key texture.
+- 2026-12-17 · 11.3 · The pulse lamp has no point light, only emissive colour · light spilling onto the hood exterior revealed the colour from the Defuser's seat.
+- 2026-12-17 · 8/21 · The attempt number is kept in sessionStorage (`attempt:{CODE}:{T}:{R}`) · a reload during attempt 2+ must resume the same round record.
+- 2026-12-17 · 14 · In ready, losing the plate returns to the scanning phase (same UI as spec: bomb hidden, hint shown) · one code path for "plate not yet found".
+- 2026-12-17 · 17.8 · The landscape overlay only applies in AR mode, not ?sim=1 · desktop sim windows are landscape by nature.
+- 2026-12-17 · 22 · The AR wrapper calls getUserMedia once before MindAR (and fetches targets.mind into a blob URL) · MindAR swallows both errors, so this is how the spec's error messages get shown.
+- 2026-12-17 · 23 · Sim keys: ArrowRight raises the right edge, ArrowUp raises the back edge, so the bubble moves the way the arrow points; the sim camera auto-fits the plate to the window aspect · portrait test viewports cut the bomb off otherwise.
+- 2026-12-17 · 26.2 · `act(moduleId, action)` takes engine actions (`{ t: 'cutWire', pos }` etc., `gyroHold` maps to a completed hold step) or `act(id, 'cutWire', 2)`; extra test-only helpers `arm`, `debugScreenPoint`, `holdCard` · lets E2E drive real pointer taps too.
+- 2026-12-17 · 5 · `vite.config.ts` pre-bundles three, its addons and MindAR's CSS3DRenderer import · otherwise Vite's first-load dependency discovery reloads the page mid-test.
+- 2026-12-17 · 27 · The milestone M3 tracking test needs the app's Arm → ready flow, so the app core (M4/M5) was built before M3 was signed off · the spec's milestone order has that dependency.
