@@ -1,0 +1,32 @@
+{
+  "name": "ar-bomb-defusal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AR Bomb Defusal: a phone web game played with printed paper.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "pretest:e2e": "node scripts/make-fake-camera.mjs --if-missing",
+    "test:e2e": "playwright test",
+    "vendor:mindar": "node scripts/vendor-mindar.mjs",
+    "art": "node scripts/gen-art.mjs",
+    "targets": "node scripts/compile-targets.mjs",
+    "fakecam": "node scripts/make-fake-camera.mjs"
+  },
+  "dependencies": {
+    "three": "0.160.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@types/three": "0.160.0",
+    "@vitejs/plugin-basic-ssl": "1.2.0",
+    "ffmpeg-static": "5.3.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vitest": "2.1.9"
+  }
+}

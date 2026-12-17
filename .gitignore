@@ -1,0 +1,8 @@
+node_modules/
+dist/
+tests/fixtures/*.y4m
+test-results/
+playwright-report/
+*.log
+.DS_Store
+blender/*.blend1

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+vendor/** -text
+*.mind binary
+*.png binary
+*.glb binary
+*.blend binary
