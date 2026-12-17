@@ -1,7 +1,7 @@
 // The game controller: app state machine (SPEC 14), frame loop, input (18), tracking loss (16.3),
 // gravity (17), tool cards (11.5), effects (19.5), audio (20), persistence (21).
 import * as THREE from 'three';
-import type { Gravity as GravityT } from '../ar/gravity';
+import { Gravity } from '../ar/gravity';
 import type { Tracker } from '../ar/tracker';
 import { TrackerError } from '../ar/tracker';
 import { Synth } from '../audio/synth';
@@ -40,9 +40,10 @@ export class Game {
   private hud: Hud;
   private stage: HTMLElement;
   private synth = new Synth();
-  private gravity: GravityT | null = null;
+  private gravity: Gravity | null = null;
   private gyro: GyroSim | null = null;
   private gyroFixedG: THREE.Vector3 | null = null;
+  private gyroStartG: THREE.Vector3 | null = null; // −n_c captured at START, used if no motion data follows
   private gyroStartedAt = 0;
   private cards = new CardPresenter();
   private feedback = new Map<Tool, ToolFeedback>();
@@ -57,6 +58,7 @@ export class Game {
   private wakeLock: { release(): Promise<void> } | null = null;
   private pointer: { id: number; x: number; y: number; t: number; repeat: number | null; repeated: boolean } | null = null;
   private abortStart = -1;
+  private exited = false;
   private casing: CasingOverride | null = null;
   private fps = 0;
   private tilt: Vec2 = [0, 0];
@@ -69,8 +71,9 @@ export class Game {
     this.hud = new Hud(root);
     this.synth.muted = !opts.sound;
     this.hud.setMuted(!opts.sound);
-    this.hud.muteBtn.addEventListener('click', () => this.toggleMute());
-    this.hud.startBtn.addEventListener('click', () => this.start());
+    // Every tap re-resumes audio: iOS suspends ("interrupts") the AudioContext after the phone is locked.
+    this.hud.muteBtn.addEventListener('click', () => { this.synth.resume(); this.toggleMute(); });
+    this.hud.startBtn.addEventListener('click', () => { this.synth.resume(); this.start(); });
     this.bindAbort();
     this.newRound();
   }
@@ -94,6 +97,7 @@ export class Game {
     this.clockOffset = 0;
     this.gyro = this.bomb.gyro ? new GyroSim(ringCentres(this.bomb.gyro)) : null;
     this.gyroFixedG = null;
+    this.gyroStartG = null;
     this.plateFoundAt = -1;
     this.calibrated = false;
     this.gravity?.resetCalibration();
@@ -122,7 +126,7 @@ export class Game {
     this.synth.resume();
     let motionPermission: Promise<string> | null = null;
     if (!this.opts.sim) {
-      const { Gravity } = await import('../ar/gravity');
+      // Synchronous, before any await: iOS only allows this inside the user gesture (SPEC 14.2).
       motionPermission = Gravity.requestPermission(); // not awaited before the camera starts
       this.gravity = new Gravity();
     }
@@ -166,7 +170,8 @@ export class Game {
       this.feedback.set(t, f);
     }
     this.buildView();
-    this.bindPointer(this.tracker.renderer.domElement);
+    // Listen on the stage, not the canvas: MindAR stacks its CSS3DRenderer <div> on top of the canvas.
+    this.bindPointer(this.stage);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.phase = 'scanning';
     this.scanSince = performance.now();
@@ -190,15 +195,13 @@ export class Game {
     if (ACTION_MODULE[action.t] !== module) return;
     if (this.phase !== 'playing') return;
     const now = this.now();
-    if (action.t === 'gyroStart' && this.gyro) {
+    if (action.t === 'gyroStart' && this.gyro && !this.engine.progress.gyro.started) {
       this.gyro.resetBubble();
       this.gyroStartedAt = performance.now();
-      // Fallback (no motion data): fix g := −n_c at START (SPEC 17.7).
-      if (!this.tracker?.gravityWorld() && !this.gravity?.hasData) {
-        this.gyroFixedG = new THREE.Vector3(0, 0, -1).applyMatrix4(this.rotation()).normalize();
-      }
+      // Fallback (SPEC 17.7): capture g := −n_c at START; it is used only if no motion data arrives within 1 s.
+      this.gyroStartG = new THREE.Vector3(0, 0, -1).applyMatrix4(this.rotation()).normalize();
     }
-    if (action.t === 'gyroStepDone') this.gyro?.resetBubble();
+    if (action.t === 'gyroStepDone' && this.gyro) this.gyro.holdSec = 0;
     this.process(this.engine.act(action, now));
   }
 
@@ -263,9 +266,15 @@ export class Game {
     this.tracker?.renderer.setAnimationLoop(null);
     this.tracker?.stop();
     this.gravity?.stop();
+    this.gravity = null; // a motion permission answered after exit must not start listening
+    this.exited = true;
+    this.synth.close(); // one AudioContext per game; iOS caps how many a page may open
     this.releaseWakeLock();
     document.removeEventListener('visibilitychange', this.onVisibility);
     if (this.endTimer) clearTimeout(this.endTimer);
+    if (this.pointer?.repeat) clearTimeout(this.pointer.repeat);
+    this.pointer = null;
+    this.abortStart = -1;
     this.hud.destroy();
     this.stage.remove();
     this.debugEl?.remove();
@@ -333,7 +342,8 @@ export class Game {
   }
 
   private rotation(): THREE.Matrix4 {
-    const m = this.tracker!.bombRoot.matrixWorld;
+    // bombRoot.matrix (SPEC 17.3): bombRoot sits directly in the scene, and matrixWorld lags until the next render.
+    const m = this.tracker!.bombRoot.matrix;
     const x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3();
     m.extractBasis(x, y, z);
     return new THREE.Matrix4().makeBasis(x.normalize(), y.normalize(), z.normalize());
@@ -355,7 +365,7 @@ export class Game {
     let g: THREE.Vector3 | null = this.tracker!.gravityWorld() ?? this.gravity?.gCamera() ?? null;
     // No motion data within 1 s of START → camera tilt mode.
     if (!g && !this.gyroFixedG && performance.now() - this.gyroStartedAt > 1000) {
-      this.gyroFixedG = new THREE.Vector3(0, 0, -1).applyMatrix4(this.rotation()).normalize();
+      this.gyroFixedG = this.gyroStartG ?? new THREE.Vector3(0, 0, -1).applyMatrix4(this.rotation()).normalize();
     }
     if (this.gyroFixedG) g = this.gyroFixedG;
     if (!g) return;
@@ -379,7 +389,7 @@ export class Game {
     if (scanning) this.hud.setScanHint(this.opts.team, t - this.scanSince > 20_000);
     this.hud.setVisible({
       bars: p === 'playing' || p === 'ready' || p === 'defused' || p === 'exploded',
-      scan: scanning, ready: p === 'ready', lost, landscape: landscape && p === 'playing',
+      scan: scanning, ready: p === 'ready', lost, landscape,
     });
     let status = '';
     const pending = this.cards.pending(this.now(), p === 'playing' && this.bomb.modules.includes('toollock') && !this.engine.isSolved('toollock'));
@@ -394,6 +404,7 @@ export class Game {
   private bindPointer(el: HTMLElement) {
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (e) => {
+      this.synth.resume();
       if (this.pointer) return;
       this.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), repeat: null, repeated: false };
       const target = this.nearestInteractive(e.clientX, e.clientY);
@@ -490,6 +501,7 @@ export class Game {
     try {
       const wl = (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock;
       if (wl && !this.wakeLock) this.wakeLock = await wl.request('screen');
+      if (this.exited || this.phase !== 'playing') this.releaseWakeLock(); // ended while the request was pending
     } catch { /* ignore */ }
   }
 

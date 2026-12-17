@@ -78,6 +78,51 @@ test('taps: focus a module, then tap a wire; lost plate ignores taps', async ({ 
   expect((await state(page)).focused).toBeNull();
 });
 
+test('next round, back to setup, arm again: one clean game with working taps', async ({ page }) => {
+  await arm(page, Q);
+  await waitPhase(page, ['ready']);
+  await page.evaluate(() => { const g = (window as any).__game; g.start(); g.setTime(300000); });
+  await waitPhase(page, ['end']);
+  await page.click('[data-act="next"]');
+  await waitPhase(page, ['ready']);
+  let s = await state(page);
+  expect([s.round, s.attempt, Object.keys(s.modules).length]).toEqual([2, 1, 4]);
+  await page.evaluate(() => { const g = (window as any).__game; g.start(); g.setTime(300000); });
+  await waitPhase(page, ['end']);
+  await page.click('[data-act="setup"]');
+  await page.click('#round button[data-v="3"]');
+  await page.click('#arm');
+  await waitPhase(page, ['ready']);
+  s = await state(page);
+  expect(s.round).toBe(3);
+  expect(await page.evaluate(() => [document.querySelectorAll('.stage').length, document.querySelectorAll('.hud').length,
+    document.querySelectorAll('canvas').length])).toEqual([1, 1, 1]);
+  await page.evaluate(() => (window as any).__game.start());
+  const pt = await page.evaluate(() => (window as any).__game.debugScreenPoint('wires'));
+  await page.mouse.click(pt.x, pt.y);
+  expect((await state(page)).focused).toBe('wires');
+});
+
+test('gyro START is idempotent: a second tap does not reset the bubble', async ({ page }) => {
+  await arm(page, 'sim=1&test=1&code=CLASSIC-00&team=A&round=3');
+  await waitPhase(page, ['ready']);
+  await page.evaluate(() => { const g = (window as any).__game; g.start(); g.act('gyro', { t: 'gyroStart' }); });
+  // Tilt right, then back to level, so the bubble moves a little and then rests.
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('ArrowLeft');
+  await page.waitForTimeout(1500);
+  expect(Math.hypot(...((await state(page)).gyro.p as [number, number]))).toBeGreaterThan(0.05);
+  const before = (await state(page)).gyro.p as [number, number];
+  await page.evaluate(() => (window as any).__game.act('gyro', { t: 'gyroStart' }));
+  const after = (await state(page)).gyro.p as [number, number];
+  expect(Math.hypot(after[0] - before[0], after[1] - before[1])).toBeLessThan(0.05);
+  expect(Math.hypot(...after)).toBeGreaterThan(0.03);
+});
+
 test('reload resumes the round', async ({ page }) => {
   await arm(page, Q);
   await waitPhase(page, ['ready']);

@@ -9,8 +9,16 @@ export class Synth {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
       this.ctx ??= new AC();
-      if (this.ctx.state === 'suspended') void this.ctx.resume();
+      // iOS reports 'interrupted' after a phone lock or call; both need resume() inside a gesture.
+      if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => undefined);
     } catch { /* no audio */ }
+  }
+
+  /** Release the AudioContext (on exit to setup). */
+  close() {
+    const c = this.ctx;
+    this.ctx = null;
+    if (c && c.state !== 'closed') void c.close().catch(() => undefined);
   }
 
   private get ok() { return !!this.ctx && !this.muted; }

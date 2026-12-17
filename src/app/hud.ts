@@ -64,7 +64,7 @@ export class Hud {
   }
 
   setClock(text: string, visible: boolean, urgent: boolean) {
-    this.clock.textContent = text;
+    if (this.clock.textContent !== text) this.clock.textContent = text;
     this.clock.style.visibility = visible ? 'visible' : 'hidden';
     this.clock.classList.toggle('urgent', urgent);
   }
@@ -73,10 +73,15 @@ export class Hud {
     [...this.pips.children].forEach((p, i) => p.classList.toggle('on', i < n));
   }
 
-  setStatus(text: string) { this.status.textContent = text; }
+  setStatus(text: string) { if (this.status.textContent !== text) this.status.textContent = text; }
   setMuted(m: boolean) { this.muteBtn.textContent = m ? '🔇' : '🔊'; this.muteBtn.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); }
 
+  private scanKey = '';
   setScanHint(team: Team, tips: boolean) {
+    // Called every frame while scanning: only touch the DOM when the content changes.
+    const key = `${team}:${tips}`;
+    if (key === this.scanKey) return;
+    this.scanKey = key;
     this.scan.innerHTML = `<div class="frame"></div><p>Point at bomb plate <b>${team}</b>.<br>Hold the phone 25–45 cm above it.</p>` +
       (tips ? '<ul><li>More light</li><li>Flatten the paper</li><li>Avoid glare</li><li>Keep the other team\'s plate out of view</li></ul>' : '');
   }

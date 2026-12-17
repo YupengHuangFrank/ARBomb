@@ -4,15 +4,16 @@ Each workstream owns its section. Update only your own section: status, what is 
 
 Status values: `todo` · `in progress` · `blocked: <why>` · `done (verified: <how>)`
 
-## Lead: app core (sim + AR wiring, HUD, input, audio, tests) — status: in progress
+## Lead: app core (sim + AR wiring, HUD, input, audio, tests) — status: done (verified: npm test, npm run test:e2e, npm run build)
 
 - [x] M0 scaffold, vendored MindAR (SHA-256 verified)
 - [x] M1–M2 game core, classic rules, 24 vectors, rule generator, balance/invariant tests (75 unit tests green)
 - [x] M3 art (`npm run art`), targets compiled headless (`public/targets/targets.mind`, 8 targets), fake-camera fixtures
-- [ ] Renderer (`src/render/`): bomb, modules, tools — written, not yet run
-- [ ] App state machine, HUD, tap input, sim tracker, MindAR tracker, gravity, audio, persistence, test hooks
-- [ ] E2E: sim (#1–#3), tracking (#4, #5)
-- [ ] M7: deploy workflow, README for non-programmers
+- [x] Renderer (`src/render/`): bomb, modules, tools; Blender casing wired via `override`
+- [x] App state machine, HUD, tap input, sim tracker, MindAR tracker, gravity, audio, persistence, test hooks
+- [x] E2E: sim #1–#3 + taps + resume, tracking #4 + #5, print #6 — 12/12 green; `npm run build` ok (commit 95a769e)
+- [x] Merged deploy/README and review fixes; added AR tap + camera-feed checks to track-plate e2e; 75 unit + 12 e2e green, build ok
+- [ ] Owner: create GitHub repo, `gh auth login`, push, Pages source = GitHub Actions; run SPEC 28 phone checklist
 
 ## Print pages (M6) — owner: print subagent — status: done (verified: tsc clean, vitest 75/75, playwright --project=print 3/3 (manual 6 PDF pages, print 4 PDF pages, no page overflow, CLASSIC wire sentences present), screenshots checked by eye, 100 generated codes measured: page 1 keeps >= 124 px spare)
 
@@ -37,3 +38,43 @@ Status values: `todo` · `in progress` · `blocked: <why>` · `done (verified: <
 - 2026-12-17 · 30 · Serial, battery and indicator anchors sit on their face at mid-height z = 0.07 · SPEC gives x/y only for these; face centre height is the neutral attach point.
 - 2026-12-17 · 30 · `loadCasing` returns null if `Casing` or any of the 15 anchors is missing · a restyled model that lost an anchor falls back to the procedural casing instead of breaking.
 - 2026-12-17 · 30 · Casing detail: two overlapping bevelled shells give a lid seam at z ≈ 0.03, plus 8 hex bolts (2nd material `BoltSteel` #9aa3ab) on the side faces outside edgework zones; top face flat · rugged look without touching slot or edgework areas.
+
+## Deploy + README (M7) — owner: deploy subagent — status: done (verified: pages.yml parsed by a small structural YAML parser (no tabs, even indents, expected keys/steps); action major tags confirmed live via GitHub API; package-lock has linux-x64 rollup/esbuild/resvg binaries for `npm ci` on ubuntu; every path, script and URL mode in README checked against the repo; `Get-NetIPAddress` line run in PowerShell 5.1. NOT verified: an actual CI run or the live site, because there is no GitHub remote yet)
+
+- [x] `.github/workflows/pages.yml`: push to `main` + `workflow_dispatch`; Node 22 with npm cache; `npm ci`, `npm test`, `npm run build`; upload `dist/`; deploy job in `github-pages` environment; permissions contents read / pages write / id-token write; concurrency group `pages`
+- [x] `README.md`: players part (roles, what you need, printing, game code + check word, playing a round, scoring, troubleshooting) and developers part (setup, scripts, URL modes, LAN phone testing, art → targets, Blender casing, layout, GitHub Pages deploy, phone checklist). All commands PowerShell.
+- Left for the owner: create the GitHub repo, `gh auth login`, add remote, push, set Pages Source to "GitHub Actions", then run the phone checklist on the live URL.
+- 2026-12-17 · 29 · Workflow uses actions/checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 · latest major tags on GitHub as of today.
+- 2026-12-17 · 29 · Separate build and deploy jobs; concurrency `pages` with cancel-in-progress false · GitHub's standard Pages pattern; a running deploy is never cut off halfway.
+- 2026-12-17 · 29 · CI runs unit tests only, no e2e · art and targets.mind are committed, so CI needs no Chrome (SPEC 29).
+
+## Spec review + fixes (app code) — owner: review subagent — status: done (verified: tsc clean, vitest 75/75, playwright sim+track-plate+track-card+print 12/12; AR taps and camera video checked with a fake-camera probe + screenshot)
+
+Fixes:
+- `src/app/game.ts` + `src/app/styles.css`: **AR taps were dead** (MindAR's CSS3DRenderer `<div>` sits on top of the canvas, so canvas listeners never fired) → pointer input now listens on the stage. **Camera video was invisible** (z-index −2 painted under `.stage`'s black background) → `.stage { isolation: isolate }`. Both confirmed with the fake camera (elementFromPoint, real click focuses wires, screenshot shows the feed).
+- `src/app/game.ts` arm(): `DeviceMotionEvent.requestPermission()` now runs synchronously in the Arm gesture (it ran after `await import()`, which loses the gesture on iOS) (14.2).
+- `src/app/game.ts`: second tap on gyro START no longer resets the bubble/hold timer (idempotent; 11.4, 22).
+- `src/app/game.ts`: completing a gyro step resets only the hold timer, not the bubble position (11.4.5 lists no bubble reset).
+- `src/app/game.ts`: camera-tilt fallback captures −n_c at START but switches on only if no motion data arrives within 1 s (was: immediately if none at START) (17.7).
+- `src/app/game.ts`: R for gravity/calibration comes from `bombRoot.matrix` (17.3); `matrixWorld` lagged a render and was identity before the first one.
+- `src/app/game.ts`: landscape overlay shows in scanning/ready/playing in AR, not only playing (14 lists it as a general overlay).
+- `src/audio/synth.ts` + game.ts: AudioContext closed on exit (each Arm made a new one; iOS caps them); taps/START/mute re-resume it, also from iOS's `interrupted` state after a phone lock (20).
+- `src/ar/mindarTracker.ts` stop(): disposes the renderer and frees its WebGL context; clears `video` so MindAR's never-removed resize listener is a no-op.
+- `src/app/game.ts` exit(): clears the dial-repeat timer and abort hold; a motion permission or wake-lock request that resolves after exit no longer starts listening / holds the lock.
+- `src/app/hud.ts`: scan hint innerHTML, clock and status text are only written when they change (scan hint was rewritten every frame).
+- `src/app/settings.ts`: `saveSettings` stores only the SPEC 21 fields (was persisting attempt and sim/test/debug flags).
+- `tests/e2e/sim.spec.ts`: +2 tests: Next round → Back to setup → Arm again (one stage/HUD/canvas, taps still work); gyro START idempotent.
+
+Not fixed (and why):
+- `tests/e2e/track-plate.spec.ts` has no AR tap/video check; worth adding (outside my edit scope): after `ready`, a real `page.mouse.click` on a module should set `focused`.
+- Sim mode without WebGL shows the generic "camera could not start" text, not "This browser can't show 3D" (dev-only mode).
+- If MindAR's `start()` fails after it got the camera stream, its `stop()` throws before stopping the tracks (vendored code); the camera stays on until reload.
+- Mouse pointerup outside the stage (desktop AR only) can leave a stale pointer that blocks later taps; touch has implicit capture, so phones are fine.
+- After a reload mid-round, the HUD (clock) stays hidden in scanning until the plate is found again, while the clock runs. SPEC is silent.
+- Track-plate run logs one 404 from the page (pre-existing, not investigated).
+
+Decisions:
+- 2026-12-17 · 18 · Tap input listens on the stage container, not the WebGL canvas · MindAR stacks its CSS3DRenderer `<div>` over the canvas, which swallowed every tap in AR mode.
+- 2026-12-17 · 11.4 · Completing a gyro step resets the hold timer only; the bubble stays where it is · SPEC lists every reset case and this is not one.
+- 2026-12-17 · 17.7 · Camera-tilt fallback g is captured at START and applied after 1 s without motion data · matches "no events within 1 s of START" without losing the START pose.
+- 2026-12-17 · 17.8 · Landscape overlay shows in scanning, ready and playing (AR only) · SPEC 14 qualifies only the lost overlay as playing-only.

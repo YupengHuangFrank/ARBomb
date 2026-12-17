@@ -82,6 +82,12 @@ export class MindARTracker implements Tracker {
 
   stop() {
     try { this.mind?.renderer.setAnimationLoop(null); this.mind?.stop(); } catch { /* already stopped */ }
+    if (this.mind) {
+      // MindAR never removes its window resize listener; with no video its resize() returns early.
+      this.mind.video = undefined;
+      // Free the WebGL context so "Back to setup" → Arm cycles don't pile up contexts (iOS caps them).
+      try { this.mind.renderer.dispose(); this.mind.renderer.forceContextLoss(); } catch { /* ignore */ }
+    }
     this.mind?.renderer.domElement.remove();
     if (this.blobUrl) URL.revokeObjectURL(this.blobUrl);
     this.container.innerHTML = '';

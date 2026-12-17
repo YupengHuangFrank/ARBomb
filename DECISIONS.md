@@ -26,3 +26,11 @@ Choices not covered by `SPEC.md`, one line each: `date · section · decision ·
 - 2026-12-17 · 26.2 · `act(moduleId, action)` takes engine actions (`{ t: 'cutWire', pos }` etc., `gyroHold` maps to a completed hold step) or `act(id, 'cutWire', 2)`; extra test-only helpers `arm`, `debugScreenPoint`, `holdCard` · lets E2E drive real pointer taps too.
 - 2026-12-17 · 5 · `vite.config.ts` pre-bundles three, its addons and MindAR's CSS3DRenderer import · otherwise Vite's first-load dependency discovery reloads the page mid-test.
 - 2026-12-17 · 27 · The milestone M3 tracking test needs the app's Arm → ready flow, so the app core (M4/M5) was built before M3 was signed off · the spec's milestone order has that dependency.
+- 2026-12-17 · 5 · Vite aliases `node-fetch` to an empty module and scans only index/manual/print for dependencies · MindAR's compiler references node-fetch on a Node-only path, which made the dev server log a resolve error.
+- 2026-12-17 · 29 · Workflow uses actions/checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 · latest major tags on GitHub as of today.
+- 2026-12-17 · 29 · Separate build and deploy jobs; concurrency `pages` with cancel-in-progress false · GitHub's standard Pages pattern; a running deploy is never cut off halfway.
+- 2026-12-17 · 29 · CI runs unit tests only, no e2e · art and targets.mind are committed, so CI needs no Chrome (SPEC 29).
+- 2026-12-17 · 18 · Tap input listens on the stage container, not the WebGL canvas · MindAR stacks its CSS3DRenderer `<div>` over the canvas, which swallowed every tap in AR mode.
+- 2026-12-17 · 11.4 · Completing a gyro step resets the hold timer only; the bubble stays where it is · SPEC lists every reset case and this is not one.
+- 2026-12-17 · 17.7 · Camera-tilt fallback g is captured at START and applied after 1 s without motion data · matches "no events within 1 s of START" without losing the START pose.
+- 2026-12-17 · 17.8 · Landscape overlay shows in scanning, ready and playing (AR only) · SPEC 14 qualifies only the lost overlay as playing-only.

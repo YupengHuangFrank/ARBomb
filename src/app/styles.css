@@ -39,7 +39,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .links a { color: #8cc8ff; padding: 8px 0; min-height: 44px; display: flex; align-items: center; }
 
 /* ---------- stage & HUD ---------- */
-.stage { position: absolute; inset: 0; overflow: hidden; background: #000; }
+/* isolation: own stacking context, so MindAR's video (z-index -2) paints above this black background. */
+.stage { position: absolute; inset: 0; overflow: hidden; background: #000; isolation: isolate; }
 .stage canvas { display: block; }
 .stage video { object-fit: cover; }
 .stage.shake { animation: shake 0.6s linear; }

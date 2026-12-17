@@ -15,7 +15,9 @@ export function loadSettings(): Settings {
 }
 
 export function saveSettings(s: Settings) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* ignore */ }
+  // Only the SPEC 21 fields (callers may pass GameOptions, which also carry attempt and URL flags).
+  const { code, team, round, colourTags, sound } = s;
+  try { localStorage.setItem(KEY, JSON.stringify({ code, team, round, colourTags, sound })); } catch { /* ignore */ }
 }
 
 export const roundKey = (code: string, team: Team, round: Round, attempt: number) => `round:${code}:${team}:${round}:${attempt}`;
