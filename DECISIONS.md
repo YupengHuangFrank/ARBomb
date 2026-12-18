@@ -46,3 +46,12 @@ Choices not covered by `SPEC.md`, one line each: `date · section · decision ·
 - 2026-12-17 · 16.2 · Call MindAR resize() on resize/orientationchange/screen.orientation change/video resize, plus 150/400/1000 ms later · MindAR only listens to window resize and phones flip the stream after the window
 - 2026-12-17 · 15 · Landscape layout applies to orientation: landscape and max-height ≤ 540 px · phone landscape only; desktop sim windows keep the normal HUD
 - 2026-12-17 · 18 · Rotation that drops tracking clears module focus like any plate loss · same rule as SPEC 16.3
+- 2026-12-17 · 25 · `?lang=en|zh-Hans|zh-Hant` on manual.html and print.html, default detectLang(); switcher in the screen-only note keeps `code` and saves the choice · per batch-2 brief
+- 2026-12-17 · 25 · Chinese rule text lives in src/i18n/rules.ts, built from the same rule data; src/game/ stays English · game core stays pure and its English text tested
+- 2026-12-17 · 25 · Chinese names the bomb's buttons as the app draws them (glossary BOMB_LABEL: 发送/送出, 开始/開始) and tools as 保险丝（FUSE） · players match screen and printed cards
+- 2026-12-17 · 25.2 · Phone layout under 700px: one column, 18px+ text (CJK 19px), sticky contents bar, page-4 twist box hidden on screen · owner asked for a manual readable on a phone
+- 2026-12-17 · 25.2 · Printed text raised (body 12.5pt, page 1 11pt, wires map 12.5/13px, sentences 9.8pt); still 6 pages · fits the worst-case text fixture with ≥62px spare
+- 2026-12-17 · 25.2 · Wires-map text wrapped by canvas-measured width with the page font; CJK breaks between characters; "(A, E or U)" kept together · exact fit across fonts and languages
+- 2026-12-17 · 25.2 · Twist explanation moved into the twist-box heading; "Cut exactly one wire…" moved into the wires intro · frees page-1 space for bigger text
+- 2026-12-17 · 25.2 · Pulse blink diagram drawn as HTML boxes instead of SVG · labels stay readable when scaled on a phone and wrap in any language
+- 2026-12-17 · 26.3 · e2e renders a worst-case rule set (src/print/worstCase.ts) in all languages and asserts no overflow · guarantees fit for any code, including typed custom codes

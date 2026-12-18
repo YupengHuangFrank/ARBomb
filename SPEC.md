@@ -704,6 +704,16 @@ When `models/bomb.glb` exists, the renderer loads it with GLTFLoader, scales it 
 
 ---
 
+## 31. Languages
+
+- Three languages: English (`en`), Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`, Taiwan wording).
+- Choice order: `?lang=` in the URL, then localStorage `arbomb:lang`, then the browser language (zh-TW/HK/MO/Hant → zh-Hant, other zh → zh-Hans), else English.
+- The setup screen has a three-button picker; its print links carry `&lang=`. `manual.html` and `print.html` read `lang` and show a switcher in their screen-only note.
+- Shared vocabulary (roles, modules, colours, glyphs, tools, lock icons, bomb button words) lives in `src/i18n/glossary.ts`; the app (`src/i18n/app.ts`) and the manual (`src/i18n/rules.ts`, `src/print/strings.ts`) both use it, so screen and paper match.
+- `src/game/` stays English and pure. Chinese rule text is generated from the same rule data and must mean exactly the same as the English.
+- Plates and tool cards keep their English art (they are camera targets). Chinese names tools as 保险丝（FUSE）. Codes, check words, serial numbers and ICE/VOX stay in Latin letters.
+- Manual on a phone (screen narrower than 700 px): one column, body text ≥ 18 px (CJK 19 px), sticky contents bar. Print layout is unchanged in page count (6 + 4 pages in every language).
+
 ## Appendix A. Word lists
 
 `CODE_WORDS` (30, for New game night; all 3 to 8 letters): FROST, SLEET, EMBER, PINE, CEDAR, MAPLE, BIRCH, AURORA, CANDLE, COCOA, SPRUCE, HOLLY, NORTH, POLAR, GLACIER, BLIZZARD, IGLOO, MITTEN, SCARF, SLED, SNOWY, TUNDRA, WINTER, CRYSTAL, COMET, ORBIT, LANTERN, BEACON, HARBOR, SUMMIT.

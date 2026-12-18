@@ -81,7 +81,7 @@ Decisions:
 
 ---
 
-# Batch 2 (2026-12-17): Chinese, landscape, phone-readable manual
+# Batch 2 (2026-12-17): Chinese, landscape, phone-readable manual — status: all merged into main
 
 Shared core (lead, done): `src/i18n/lang.ts` (Lang = en | zh-Hans | zh-Hant, LANG_LABELS, parseLang, pick),
 `src/i18n/detect.ts` (?lang= → localStorage `arbomb:lang` → browser language), `src/i18n/glossary.ts`
@@ -101,7 +101,21 @@ the lead merges. Put decision lines in your own section below (the lead moves th
   - 2026-12-17 · 16 · TrackerError gains kind `no-camera`, split from `camera-failed` · errors are translated by kind and the two had different texts
   - 2026-12-17 · 14.1 · "New game night" is 换新的游戏代码 / 換新的遊戲代碼 · literal "game night" reads oddly; the confirm explains the new manual
 
-## W2 Chinese manual + print pages, phone-readable manual — owner: manual subagent — status: not started
+## W2 Chinese manual + print pages, phone-readable manual — owner: manual subagent — status: done, merged into main (verified: tsc clean; vitest incl. new i18n-rules test; playwright print 7/7; 3,000 generated codes + worst-case fixture fit page 1 in print; PDFs viewed as images in en/zh-Hans/zh-Hant; phone screenshots at 390x844)
+
+- Files: src/i18n/rules.ts, src/print/strings.ts, src/print/worstCase.ts, tests/unit/i18n-rules.test.ts (new); src/print/{base.css,common.ts,manual-entry.ts,manual.css,manual.ts,print-entry.ts,sheets.ts,wiresMap.ts}, tests/e2e/print.spec.ts
+- Still 6 manual pages + 4 sheet pages in every language. Lead switched BTN to the glossary's BOMB_LABEL at merge.
+- Open wording note: Taiwan players usually say 序號 rather than 序列號 (TERM.serial unchanged).
+- Decisions:
+- 2026-12-17 · 25 · `?lang=en|zh-Hans|zh-Hant` on manual.html and print.html, default detectLang(); switcher in the screen-only note keeps `code` and saves the choice · per batch-2 brief
+- 2026-12-17 · 25 · Chinese rule text lives in src/i18n/rules.ts, built from the same rule data; src/game/ stays English · game core stays pure and its English text tested
+- 2026-12-17 · 25 · Chinese names the bomb's buttons as the app draws them (glossary BOMB_LABEL: 发送/送出, 开始/開始) and tools as 保险丝（FUSE） · players match screen and printed cards
+- 2026-12-17 · 25.2 · Phone layout under 700px: one column, 18px+ text (CJK 19px), sticky contents bar, page-4 twist box hidden on screen · owner asked for a manual readable on a phone
+- 2026-12-17 · 25.2 · Printed text raised (body 12.5pt, page 1 11pt, wires map 12.5/13px, sentences 9.8pt); still 6 pages · fits the worst-case text fixture with ≥62px spare
+- 2026-12-17 · 25.2 · Wires-map text wrapped by canvas-measured width with the page font; CJK breaks between characters; "(A, E or U)" kept together · exact fit across fonts and languages
+- 2026-12-17 · 25.2 · Twist explanation moved into the twist-box heading; "Cut exactly one wire…" moved into the wires intro · frees page-1 space for bigger text
+- 2026-12-17 · 25.2 · Pulse blink diagram drawn as HTML boxes instead of SVG · labels stay readable when scaled on a phone and wrap in any language
+- 2026-12-17 · 26.3 · e2e renders a worst-case rule set (src/print/worstCase.ts) in all languages and asserts no overflow · guarantees fit for any code, including typed custom codes
 
 ## W3 Landscape play — owner: landscape subagent — status: done, merged into main (verified: tsc clean; vitest; playwright sim+track-plate+track-card all pass incl. landscape-sim (3) and landscape-track-plate (5: landscape tracking, resize refit, phone-style turning camera stream CW/CCW, armed portrait→landscape); rotation tests fail with the refit listeners disabled)
 

@@ -23,6 +23,14 @@ Two teams of three race to defuse their own bomb.
 
 A game night is **3 rounds of 5 minutes**. Each round adds more modules to the bomb.
 
+**Languages:** English, 简体中文 and 繁體中文. Pick one at the top of the setup screen. The phone
+remembers it, and the manual and print links open in the same language. Everyone should use the same
+language, so the words on the phone match the words in the manual.
+
+**Manual on a phone:** the Experts don't have to print the manual. Open **Print manual** on their
+phones instead: on a phone it shows large text in one column, with a bar at the top to jump between
+modules.
+
 ## What you need
 
 - Two phones (one per team) with a camera: iPhone with Safari or Android with Chrome.

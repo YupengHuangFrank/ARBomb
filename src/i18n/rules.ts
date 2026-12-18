@@ -10,17 +10,13 @@ import { TWIST_TEXT } from '../game/twists';
 import type {
   Cond, GyroBucket, Indicator, KeypadRules, PulseRules, Twist, WireAction, WireColor, WireRule,
 } from '../game/types';
-import { COLOR, MODULE, TERM } from './glossary';
+import { BOMB_LABEL, COLOR, MODULE, TERM } from './glossary';
 import type { Lang } from './lang';
 
 type Zh = Exclude<Lang, 'en'>;
 
-/** Button words exactly as the 3D bomb draws them in Chinese (W1's BOMB_LABEL; the lead switches this
- *  to the glossary at merge). */
-export const BTN = {
-  send: { en: 'SEND', 'zh-Hans': '发送', 'zh-Hant': '送出' },
-  start: { en: 'START', 'zh-Hans': '开始', 'zh-Hant': '開始' },
-} as const;
+/** Button words exactly as the 3D bomb draws them (shared with the app through the glossary). */
+export const BTN = BOMB_LABEL;
 
 /** Per-script words that differ between Simplified (mainland) and Traditional (Taiwan) usage. */
 const W = {
