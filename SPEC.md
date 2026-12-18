@@ -30,7 +30,7 @@ A web page for phones. Two teams of three race to defuse their own bomb. In each
 
 - No networking, accounts, server, analytics or leaderboards.
 - No "jam" rule between teams and no "peek alarm" (both were open questions; they are out of scope).
-- No landscape play, no front camera, no A4 paper (Letter only), no localization (English only).
+- No front camera, no A4 paper (Letter only). Languages: English, Simplified Chinese, Traditional Chinese (section 31). Portrait and landscape are both supported (17.8).
 - No app-store app. It is a static website.
 - No face tracking, no world tracking (SLAM). Image tracking only.
 
@@ -129,7 +129,7 @@ Headless compile uses Chrome flags `--use-gl=swiftshader --enable-unsafe-swiftsh
 - **Plate space** (anchor local space): 1 unit = plate target width = 10 in = 254 mm. The target is 4:3, so it spans x ∈ [−0.5, 0.5], y ∈ [−0.375, 0.375]. +Y = toward the plate's **back** edge, −Y = **front** edge (the Defuser's side), +X = right, +Z = up out of the paper.
 - **Bomb space** = plate space, with the bomb centred on the origin and its base on z = 0.
 - **Camera space** = three.js camera frame (MindAR keeps the camera at the origin; anchors move).
-- **Device frame** (DeviceMotion): x = screen right, y = screen up, z = out of the screen toward the user. In portrait with the rear camera, device frame = camera frame. (Verified: MindAR maps image-up to camera +Y. The device-to-camera mapping is the standard one for a portrait rear camera, and section 17.5's runtime sign check catches browsers that report inverted values.)
+- **Device frame** (DeviceMotion): x = screen right, y = screen up, z = out of the screen toward the user. DeviceMotion reports in the device's natural (portrait) frame; the camera frame follows the screen, so device vectors are turned into it by the screen orientation angle (17.2). In portrait, device frame = camera frame. (Verified: MindAR maps image-up to camera +Y. The device-to-camera mapping is the standard one for a portrait rear camera, and section 17.5's runtime sign check catches browsers that report inverted values.)
 - Frequencies are stored as **integer hundredths** (3.40 → 340). Never use floats for rule answers.
 - Times inside game logic are integer milliseconds.
 
@@ -393,7 +393,7 @@ Invariant tests (section 26): for 200 random codes, every generated rule set is 
 
 ## 14. App flow (state machine)
 
-States: `setup → arming → scanning → ready → playing → (defused | exploded) → end`. Overlays: `landscape`, `lost` (during playing), `error`.
+States: `setup → arming → scanning → ready → playing → (defused | exploded) → end`. Overlays: `lost` (during playing), `error`.
 
 1. **setup**: game code field (pre-filled from localStorage), check word shown beside it, team A/B, round 1/2/3, "colour tags" toggle (colour-blind help, section 19.6), "sound" toggle, **Arm the bomb** button, "New game night", "Print manual" (opens `manual.html?code=…`), "Print plates, cards and score sheet" (opens `print.html?code=…`). An invalid code disables Arm.
 2. **arming**: on the Arm tap, in this order and **inside the same user gesture**: create or resume the AudioContext; call `DeviceMotionEvent.requestPermission()` if it exists (iOS), without awaiting it before the next step; dynamically import the AR module; start MindAR (camera permission). Show "Starting camera…".
@@ -451,13 +451,13 @@ Each card anchor's group holds that tool's 3D model (hidden by default) for the 
 ## 17. Tilt and gravity (gyro module)
 
 1. Listen to `devicemotion`. `a = accelerationIncludingGravity`. Per the spec, at rest it points **away** from the Earth.
-2. Gravity direction in camera space: `g_c = −s · a / |a|`, where s = +1 by default. Ignore samples with |a| < 4 or > 16 m/s².
+2. Gravity direction in camera space: `g_c = −s · rot(θ) · a / |a|`, where s = +1 by default and rot(θ) turns the x/y components by the screen orientation angle θ (`screen.orientation.angle`, else `window.orientation`; 0 in portrait). Ignore samples with |a| < 4 or > 16 m/s².
 3. Plate rotation: R = the rotation part of `bombRoot.matrix` (normalise each of the three basis columns). Then `g_p = Rᵀ · g_c`.
 4. Tilt vector `t = (g_p.x, g_p.y)`. Low-pass it each frame: `tf += 0.25 · (t − tf)`. Deadzone: if |tf| < 0.03, use 0.
 5. **Sign calibration**: during the first 2.0 s after the plate is first found in a round (assumed flat on the table), average `dot(n_c, g_c)`, where `n_c = R · (0, 0, 1)` is the plate normal. If the mean is above +0.5, set s = −1 (the browser reports inverted values). If it is below −0.5, keep s = +1. Otherwise keep s = +1 and log "calibration uncertain" in debug mode.
 6. **Bubble physics** (dish coordinates aligned with plate x/y): `acc = −12 · tf − 3 · v`; `v += acc · dt`; `p += v · dt`, with dt clamped to 0.05 s. At a 10° tilt the bubble settles at about 0.7 dish radii per second.
 7. **Fallback with no motion data** (permission denied, desktop, or no events within 1 s of START): when START is tapped, capture `g_c := −n_c` once and keep it fixed. Show "Camera tilt mode" in small text under the dish. The game still works, but moving the phone also moves the bubble.
-8. **Portrait only**: if `innerWidth > innerHeight`, show the landscape overlay ("Turn your phone upright") and pause physics. The timer keeps running.
+8. **Portrait and landscape**: gravity is turned into the screen frame by the screen orientation angle; on rotation the AR view refits (MindAR `resize()` on resize, orientationchange and video resize, repeated after 150/400/1000 ms); physics continues. Sign calibration is kept across rotations.
 
 ## 18. Tap rules (module focus)
 
@@ -528,7 +528,7 @@ The mute setting persists in localStorage.
 | No WebGL | Error: "This browser can't show 3D. Try Chrome or Safari." |
 | `targets.mind` fails to load | Error: "Game files are missing. Reload, or rebuild targets." |
 | Motion permission denied or unavailable | Gyro uses camera tilt mode (section 17.7). No error. |
-| Phone rotated to landscape | Landscape overlay. Physics paused; the timer keeps running. |
+| Phone rotated | Plays normally. The camera view refits; tracking may drop for a moment while the phone turns. |
 | Tab hidden or phone locked | The timer keeps running (wall clock). On return, explode immediately if time is up. |
 | Wake lock | Request `navigator.wakeLock.request('screen')` in **playing**. Ignore failure. Re-request on `visibilitychange`. |
 | Rival plate in view | Ignored (no anchor). It may still occupy one of MindAR's 2 tracking slots, so the scanning tips say to keep it out of view. |

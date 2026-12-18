@@ -27,7 +27,7 @@ A game night is **3 rounds of 5 minutes**. Each round adds more modules to the b
 
 - Two phones (one per team) with a camera: iPhone with Safari or Android with Chrome.
 - A printer with **Letter** paper.
-- The link to the game site (for example `https://<user>.github.io/<repo>/`).
+- The link to the game site: https://yupenghuangfrank.github.io/ARBomb/
 - A table with good light.
 
 ## Print the materials
@@ -62,7 +62,7 @@ is `CLASSIC-00`, which always has the same rules, so you can print once and play
 
 ## Play a round
 
-1. Open the site on the Defuser's phone. Hold the phone **upright** (portrait).
+1. Open the site on the Defuser's phone. Hold it upright or sideways: sideways (landscape) shows a bigger bomb.
 2. Pick your **team** (A or B) and the **round** (1, 2 or 3), then tap **Arm the bomb**.
 3. Allow the **camera**. On iPhone also allow **motion and orientation** (needed for one module).
 4. Point the phone at your team's plate from about **25 to 45 cm** (10 to 18 in) above it.
@@ -102,7 +102,6 @@ then tap **Next round** (or **Same round, new bomb** to replay, or **Back to set
 | "Camera is blocked" | Allow the camera for this site, then reload. Android Chrome: tap the icon left of the address, then Permissions, Camera, Allow. iPhone Safari: tap **aA** in the address bar, then Website Settings, Camera, Allow. |
 | The plate is never found | More light; flatten the paper; avoid shiny reflections; hold the phone 25 to 45 cm away; keep the other team's plate out of view. |
 | The bubble moves when I move the phone | Motion access was not allowed, so the game uses "Camera tilt mode". It still works. To get the real tilt back on iPhone, close the tab, open the link again, and tap **Allow** when asked. |
-| "Turn your phone upright" | Hold the phone in portrait. The clock keeps running while it is sideways. |
 | "Plate out of view" | Point the phone back at your plate. The clock keeps running and taps are ignored until the plate is back. |
 | The phone locked or I switched apps | The clock keeps running. Open the page again; the round continues where it was. |
 | Both phones disagree | Compare the check words. Fix the code on the phone that is different. |
