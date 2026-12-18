@@ -78,7 +78,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   background-size: 7px 7px, 100% 3px; animation: static 0.25s steps(4) infinite; }
 @keyframes static { 0% { background-position: 0 0, 0 0; } 25% { background-position: 3px -2px, 0 1px; } 50% { background-position: -2px 4px, 0 2px; } 75% { background-position: 5px 1px, 0 0; } }
 .lost-text { position: relative; font-size: 26px; font-weight: 800; background: rgba(0,0,0,0.65); padding: 12px 18px; border-radius: 12px; }
-.landscape-overlay, .center-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+.center-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
   font-size: 24px; font-weight: 700; background: rgba(0,0,0,0.85); padding: 24px; }
 .center-msg { background: rgba(0,0,0,0.6); }
 .debug { position: fixed; left: 4px; top: 70px; z-index: 50; margin: 0; max-width: 96vw; font: 11px/1.3 ui-monospace, monospace;
@@ -86,8 +86,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .hud-clock.urgent { font-size: 46px; }
 
 /* ---------- end & error ---------- */
-.end-screen, .error-screen { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px;
+.end-screen, .error-screen { position: absolute; inset: 0; z-index: 20; display: flex; padding: 20px;
   background: rgba(10,10,12,0.88); overflow-y: auto; }
+/* margin: auto centres the card but, unlike align-items: center, keeps its top reachable when it is taller than the screen. */
+.end-screen > .end-card, .error-screen > .end-card { margin: auto; }
 .error-screen { position: fixed; }
 .end-card { width: 100%; max-width: 420px; background: var(--panel); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
 .end-title { font-size: 34px; font-weight: 900; }
@@ -98,6 +100,34 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .end-score b { font-size: 48px; }
 .end-row { display: flex; justify-content: space-between; font-size: 18px; }
 .end-buttons { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+
+/* ---------- landscape phones: short, wide screens (SPEC 15) ---------- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .hud-top { padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+  .hud-label { font-size: 18px; }
+  .hud-clock { font-size: 32px; }
+  .hud-clock.urgent { font-size: 36px; }
+  .hud-pips i { width: 16px; height: 16px; }
+  .hud-bottom { padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .hud-btn { padding: 4px 12px; }
+  .scan-hint { padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); gap: 8px; }
+  .scan-hint .frame { width: auto; max-width: none; height: min(52vh, 300px); }
+  .scan-hint p { margin: 0; font-size: 15px; padding: 6px 12px; }
+  .scan-hint ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; max-width: 90vw; font-size: 14px; padding: 6px 14px 6px 30px; }
+  .ready-panel { flex-direction: row; justify-content: center; flex-wrap: wrap; gap: 10px 16px;
+    bottom: max(58px, calc(env(safe-area-inset-bottom) + 50px)); }
+  .ready-panel .big-btn { font-size: 24px; padding: 10px 44px; }
+  .lost-text { font-size: 22px; }
+  .end-screen, .error-screen { padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
+  .end-card { padding: 14px 18px; gap: 6px; }
+  .end-title { font-size: 28px; }
+  .end-score b { font-size: 38px; }
+  /* End screen: results on the left, buttons on the right, so it fits a ~390 px tall screen without scrolling. */
+  .end-screen .end-card { max-width: 760px; display: grid; grid-template-columns: 1fr minmax(220px, 0.8fr);
+    grid-template-rows: repeat(7, auto); column-gap: 24px; row-gap: 6px; }
+  .end-screen .end-card > * { grid-column: 1; }
+  .end-screen .end-card > .end-buttons { grid-column: 2; grid-row: 1 / span 7; align-self: center; margin-top: 0; }
+}
 
 /* ---------- effects ---------- */
 .fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; }

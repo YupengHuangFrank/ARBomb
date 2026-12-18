@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { MindARThree, type MindARAnchor } from '../../vendor/mind-ar/mindar-image-three.prod.js';
 import { TOOLS, type Team, type Tool } from '../game/types';
+import { screenAngle } from './gravity';
 import { TrackerError, WEBGL_OK, type Tracker } from './tracker';
 
 const CARD_INDEX = (t: Tool) => 2 + TOOLS.indexOf(t);
@@ -14,6 +15,7 @@ export class MindARTracker implements Tracker {
   private cardAnchors = new Map<Tool, MindARAnchor>();
   private _plate = false;
   private blobUrl: string | null = null;
+  private refitTimers: number[] = [];
 
   constructor(private container: HTMLElement, private team: Team) {
     this.bombRoot.matrixAutoUpdate = false;
@@ -74,13 +76,40 @@ export class MindARTracker implements Tracker {
     } catch {
       throw new TrackerError('camera-failed', 'The camera could not start. Close other apps using it, then reload.');
     }
+    // Rotation (portrait <-> landscape). Phones rotate the camera stream to match the screen, so the video's own
+    // size flips; MindAR handles a flipped frame (it turns it back for its fixed-size tracker and turns the pose
+    // by 90°), but only after resize() has copied the new video size into the element's width/height attributes,
+    // and it only calls resize() on window "resize". The stream flips some time after the window does, and iOS
+    // reports the new window size late, so refit on every signal and again a little later.
+    window.addEventListener('resize', this.onViewportChange);
+    window.addEventListener('orientationchange', this.onViewportChange);
+    screen.orientation?.addEventListener?.('change', this.onViewportChange);
+    this.mind.video?.addEventListener('resize', this.onVideoResize);
   }
+
+  private refit = () => {
+    try { if (this.mind?.video) this.mind.resize(); } catch { /* not started or already stopped */ }
+  };
+
+  private onViewportChange = () => {
+    for (const t of this.refitTimers) clearTimeout(t);
+    this.refitTimers = [0, 150, 400, 1000].map((ms) => window.setTimeout(this.refit, ms));
+  };
+
+  /** The camera frames changed size (the stream rotated): refit at once, or the tracker reads squashed frames. */
+  private onVideoResize = () => { this.refit(); this.onViewportChange(); };
 
   cardVisible(t: Tool) { return !!this.cardAnchors.get(t)?.visible; }
   cardGroup(t: Tool) { return this.cardAnchors.get(t)?.group ?? null; }
   gravityWorld() { return null; }
 
   stop() {
+    window.removeEventListener('resize', this.onViewportChange);
+    window.removeEventListener('orientationchange', this.onViewportChange);
+    screen.orientation?.removeEventListener?.('change', this.onViewportChange);
+    this.mind?.video?.removeEventListener('resize', this.onVideoResize);
+    for (const t of this.refitTimers) clearTimeout(t);
+    this.refitTimers = [];
     try { this.mind?.renderer.setAnimationLoop(null); this.mind?.stop(); } catch { /* already stopped */ }
     if (this.mind) {
       // MindAR never removes its window resize listener; with no video its resize() returns early.
@@ -94,6 +123,10 @@ export class MindARTracker implements Tracker {
   }
 
   debugInfo() {
-    return { plate: this._plate, cards: TOOLS.filter((t) => this.cardVisible(t)) };
+    const v = this.mind?.video;
+    return {
+      plate: this._plate, cards: TOOLS.filter((t) => this.cardVisible(t)),
+      video: v ? `${v.videoWidth}x${v.videoHeight}` : null, angle: screenAngle(),
+    };
   }
 }

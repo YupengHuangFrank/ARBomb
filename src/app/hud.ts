@@ -1,4 +1,4 @@
-// SPEC 14–15: DOM overlays above the canvas (HUD, scanning hint, ready, lost, landscape, end, error).
+// SPEC 14–15: DOM overlays above the canvas (HUD, scanning hint, ready, lost, end, error).
 import { REASON_TEXT, type EndReason } from '../game/engine';
 import type { Round, Team } from '../game/types';
 
@@ -34,7 +34,6 @@ export class Hud {
   private ready = h('div', 'ready-panel');
   startBtn = h('button', 'big-btn', 'START');
   private lost = h('div', 'lost-overlay', '<div class="static"></div><div class="lost-text">Plate out of view</div>');
-  private landscape = h('div', 'landscape-overlay', '<div>Turn your phone upright</div>');
   private message = h('div', 'center-msg');
   end = h('div', 'end-screen');
 
@@ -42,18 +41,17 @@ export class Hud {
     this.top.append(this.label, this.clock, this.pips);
     this.bottom.append(this.muteBtn, this.status, this.abortBtn);
     this.ready.append(h('div', 'ready-text'), this.startBtn);
-    this.el.append(this.top, this.bottom, this.scan, this.ready, this.lost, this.landscape, this.message, this.end);
+    this.el.append(this.top, this.bottom, this.scan, this.ready, this.lost, this.message, this.end);
     root.appendChild(this.el);
     this.setVisible({});
   }
 
-  setVisible(v: { bars?: boolean; scan?: boolean; ready?: boolean; lost?: boolean; landscape?: boolean; message?: string | null; end?: boolean }) {
+  setVisible(v: { bars?: boolean; scan?: boolean; ready?: boolean; lost?: boolean; message?: string | null; end?: boolean }) {
     this.top.hidden = !v.bars;
     this.bottom.hidden = !v.bars;
     this.scan.hidden = !v.scan;
     this.ready.hidden = !v.ready;
     this.lost.hidden = !v.lost;
-    this.landscape.hidden = !v.landscape;
     this.message.hidden = !v.message;
     if (v.message) this.message.textContent = v.message;
     this.end.hidden = !v.end;
