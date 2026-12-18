@@ -3,7 +3,7 @@ import type * as THREE from 'three';
 import type { Tool } from '../game/types';
 
 export class TrackerError extends Error {
-  constructor(readonly kind: 'insecure' | 'camera-denied' | 'no-webgl' | 'targets-missing' | 'camera-failed', message: string) {
+  constructor(readonly kind: 'insecure' | 'camera-denied' | 'no-webgl' | 'no-camera' | 'targets-missing' | 'camera-failed', message: string) {
     super(message);
   }
 }

@@ -5,7 +5,9 @@ import type { GyroSim } from '../game/gyro';
 import { BUBBLE_RADIUS, formatFreq, ringCentres, RING_RADIUS } from '../game/modules/others';
 import type { Bomb, Glyph, ModuleId, PulseColor, RingColor, Tool } from '../game/types';
 import { box, COLORS, DIM, label, led, mat, setLed, type Interactive } from './common';
-import { glyphTexture, letterTexture, lockIconTexture, sparkTexture, staticText, textTexture } from './textures';
+import { BOMB_LABEL, COLOR_TAG } from '../i18n/glossary';
+import type { Lang } from '../i18n/lang';
+import { fontFor, glyphTexture, letterTexture, lockIconTexture, MONO, SANS, sparkTexture, staticText, textTexture } from './textures';
 
 export interface ViewCtx {
   engine: RoundEngine;
@@ -48,13 +50,14 @@ export abstract class ModuleView {
 }
 
 // ---------------- Wires (11.1) ----------------
-const WIRE_LETTER: Record<string, string> = { red: 'R', blue: 'B', yellow: 'Y', white: 'W', black: 'K' };
+/** Colour tag (SPEC 19.6): R/B/Y/W/K in English, the colour's character in Chinese. */
+const colourTag = (c: keyof typeof COLOR_TAG, lang: Lang) => letterTexture(COLOR_TAG[c][lang], fontFor(lang));
 
 export class WiresView extends ModuleView {
   private wires: { whole: THREE.Mesh; halves: THREE.Group; tag?: THREE.Mesh; cut: boolean }[] = [];
   private sparks: { s: THREE.Sprite; until: number }[] = [];
 
-  constructor(bomb: Bomb, colourTags: boolean) {
+  constructor(bomb: Bomb, colourTags: boolean, lang: Lang = 'en') {
     super('wires');
     const ws = bomb.wires!;
     const n = ws.length;
@@ -98,7 +101,7 @@ export class WiresView extends ModuleView {
       this.addInteractive(`wire${pos}`, anchor, () => ({ t: 'cutWire', pos }));
       const entry: (typeof this.wires)[number] = { whole, halves, cut: false };
       if (colourTags) {
-        const tag = label(letterTexture(WIRE_LETTER[c]), 0.016, 0.016, true);
+        const tag = label(colourTag(c, lang), 0.016, 0.016, true);
         tag.position.set(x, -0.1, 0.0125);
         this.group.add(tag);
         entry.tag = tag;
@@ -198,7 +201,7 @@ export class PulseView extends ModuleView {
   private tag?: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private t0 = -1;
 
-  constructor(private bomb: Bomb, colourTags: boolean) {
+  constructor(private bomb: Bomb, colourTags: boolean, private lang: Lang = 'en') {
     super('pulse');
     // Hood in the back half, closed on every side except +X (real geometry, depth tested).
     const hood = new THREE.Group();
@@ -217,7 +220,7 @@ export class PulseView extends ModuleView {
     this.group.add(this.lamp);
     if (colourTags) {
       // Letter on the hood's outer back wall (+Y), readable from behind or the right.
-      const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.03), new THREE.MeshBasicMaterial({ map: letterTexture('R'), toneMapped: false }));
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.03), new THREE.MeshBasicMaterial({ map: colourTag('red', lang), toneMapped: false }));
       tag.position.set(0.045, 0.055 + W / 2 + 0.001, 0.03);
       tag.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
         new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)));
@@ -230,9 +233,9 @@ export class PulseView extends ModuleView {
     disp.position.set(0, -0.035, 0.0015);
     this.group.add(disp);
     this.display.draw(formatFreq(300));
-    const mkBtn = (txt: string, x: number, y: number, w: number) => {
+    const mkBtn = (txt: string, x: number, y: number, w: number, font = MONO) => {
       const b = box(w, 0.035, 0.012, [mat.dark(), mat.dark(), mat.dark(), mat.dark(),
-        new THREE.MeshStandardMaterial({ map: staticText(txt, { width: 512, height: 256, bg: '#2b3036', color: '#f2f2f2' }) }), mat.dark()]);
+        new THREE.MeshStandardMaterial({ map: staticText(txt, { width: 512, height: 256, bg: '#2b3036', color: '#f2f2f2', font }) }), mat.dark()]);
       b.position.set(x, y, 0.006);
       this.group.add(b);
       this.hit.push(b);
@@ -241,7 +244,7 @@ export class PulseView extends ModuleView {
     };
     this.addInteractive('dialDown', mkBtn('◀', -0.085, -0.035, 0.04), () => ({ t: 'dialStep', dir: -1 }), true);
     this.addInteractive('dialUp', mkBtn('▶', 0.085, -0.035, 0.04), () => ({ t: 'dialStep', dir: 1 }), true);
-    this.addInteractive('send', mkBtn('SEND', 0, -0.088, 0.09), () => ({ t: 'send' }));
+    this.addInteractive('send', mkBtn(BOMB_LABEL.send[lang], 0, -0.088, 0.09, fontFor(lang)), () => ({ t: 'send' }));
   }
 
   update(ctx: ViewCtx) {
@@ -261,7 +264,7 @@ export class PulseView extends ModuleView {
     else { m.color.setHex(col); m.emissive.setHex(col); m.emissiveIntensity = 2; }
     if (this.tag) {
       this.tag.visible = !!c;
-      if (c) this.tag.material.map = letterTexture(c[0].toUpperCase());
+      if (c) this.tag.material.map = colourTag(c, this.lang);
     }
   }
 }
@@ -278,7 +281,7 @@ export class GyroView extends ModuleView {
   private startBtn: THREE.Mesh;
   private centres: Record<RingColor, [number, number]>;
 
-  constructor(bomb: Bomb) {
+  constructor(bomb: Bomb, lang: Lang = 'en') {
     super('gyro');
     const dish = new THREE.Mesh(new THREE.CylinderGeometry(DISH_R, DISH_R, 0.01, 48), mat.dark());
     dish.rotation.x = Math.PI / 2;
@@ -309,13 +312,13 @@ export class GyroView extends ModuleView {
     glass.position.set(DISH_C.x, DISH_C.y, 0.02);
     this.group.add(glass);
     this.startBtn = box(0.05, 0.035, 0.012, [mat.dark(), mat.dark(), mat.dark(), mat.dark(),
-      new THREE.MeshStandardMaterial({ map: staticText('START', { width: 512, height: 256, bg: '#1f6f43', color: '#ffffff' }) }), mat.dark()]);
+      new THREE.MeshStandardMaterial({ map: staticText(BOMB_LABEL.start[lang], { width: 512, height: 256, bg: '#1f6f43', color: '#ffffff', font: fontFor(lang) }) }), mat.dark()]);
     this.startBtn.position.set(-DIM.slot.x / 2 + 0.035, -DIM.slot.y / 2 + 0.028, 0.006);
     this.group.add(this.startBtn);
     this.hit.push(this.startBtn);
     const a = new THREE.Object3D(); a.position.z = 0.006; this.startBtn.add(a);
     this.addInteractive('gyroStart', a, () => ({ t: 'gyroStart' }));
-    this.modeLabel = label(staticText('Camera tilt mode', { width: 1024, height: 256, bg: '#5a6168', color: '#ffffff', size: 120, font: 'system-ui, sans-serif' }), 0.08, 0.02, true);
+    this.modeLabel = label(staticText(BOMB_LABEL.tiltMode[lang], { width: 1024, height: 256, bg: '#5a6168', color: '#ffffff', size: 120, font: fontFor(lang, SANS) }), 0.08, 0.02, true);
     this.modeLabel.position.set(0.035, -DIM.slot.y / 2 + 0.012, 0.0005);
     this.modeLabel.visible = false;
     this.group.add(this.modeLabel);

@@ -107,3 +107,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .fx-boom { background: radial-gradient(circle at 50% 50%, rgba(255,240,180,0.95), rgba(255,140,0,0.85) 30%, rgba(180,40,0,0.6) 60%, rgba(0,0,0,0) 85%);
   animation: fade 1.5s ease-out forwards; }
 @keyframes fade { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- languages ---------- */
+.lang-seg button { min-height: 40px; padding: 6px 8px; font-size: 15px; }
+:root:lang(zh-Hans), .lang-seg button[lang="zh-Hans"] {
+  font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+:root:lang(zh-Hant), .lang-seg button[lang="zh-Hant"] {
+  font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }

@@ -2,9 +2,16 @@
 import * as THREE from 'three';
 import { GLYPH_PATHS } from '../game/glyphs';
 import type { Glyph, LockIcon } from '../game/types';
+import { CJK_FONTS } from '../i18n/app';
+import type { Lang } from '../i18n/lang';
 import { LOCK_ICON_PATHS } from './icons';
 
 export const MONO = '"Courier New", ui-monospace, Menlo, Consolas, monospace';
+export const SANS = 'system-ui, sans-serif';
+
+/** Font stack for bomb text in a language: the Latin font first, then CJK system fonts for Chinese. */
+export const fontFor = (lang: Lang, base = MONO) =>
+  lang === 'en' ? base : `${base.replace(/,\s*(monospace|sans-serif)\s*$/, '')}, ${CJK_FONTS[lang]}`;
 
 export interface TextTex { tex: THREE.CanvasTexture; canvas: HTMLCanvasElement; draw(text: string): void }
 
@@ -26,7 +33,12 @@ export function textTexture(opts: {
     last = text;
     ctx.fillStyle = opts.bg ?? '#000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = `bold ${opts.size ?? Math.round(canvas.height * 0.72)}px ${opts.font ?? MONO}`;
+    // Shrink to fit: translated labels can be wider than the English ones.
+    let size = opts.size ?? Math.round(canvas.height * 0.72);
+    ctx.font = `bold ${size}px ${opts.font ?? MONO}`;
+    const room = canvas.width - 48;
+    const w = ctx.measureText(text).width;
+    if (w > room) { size = Math.floor(size * room / w); ctx.font = `bold ${size}px ${opts.font ?? MONO}`; }
     ctx.textAlign = opts.align ?? 'center';
     ctx.textBaseline = 'middle';
     if (opts.glow) { ctx.shadowColor = opts.glow; ctx.shadowBlur = 18; }
@@ -101,8 +113,8 @@ export function lockIconTexture(icon: LockIcon): THREE.CanvasTexture {
 }
 
 /** Small round letter tag (colour tags, SPEC 19.6). */
-export function letterTexture(letter: string): THREE.CanvasTexture {
-  const key = `letter:${letter}`;
+export function letterTexture(letter: string, font = MONO): THREE.CanvasTexture {
+  const key = `letter:${letter}:${font}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement('canvas');
@@ -112,7 +124,7 @@ export function letterTexture(letter: string): THREE.CanvasTexture {
   ctx.beginPath(); ctx.arc(128, 128, 120, 0, Math.PI * 2); ctx.fill();
   ctx.lineWidth = 14; ctx.strokeStyle = '#111'; ctx.stroke();
   ctx.fillStyle = '#111';
-  ctx.font = `bold 170px ${MONO}`;
+  ctx.font = `bold ${letter.length > 1 || /[^\x00-\x7f]/.test(letter) ? 140 : 170}px ${font}`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(letter, 128, 140);
   const tex = new THREE.CanvasTexture(c);

@@ -85,3 +85,29 @@ export const TERM = {
 
 export const toolLabel = (tool: Tool, lang: import('./lang').Lang) =>
   lang === 'en' ? TOOL[tool].en : `${TOOL[tool][lang]}（${tool.toUpperCase()}）`;
+
+/** Words drawn on the 3D bomb (added by W1 app UI). The manual should name these buttons with the
+ *  same words, so "press SEND" in the manual matches the button the Defuser sees. */
+export const BOMB_LABEL = {
+  send: t('SEND', '发送', '送出'),
+  start: t('START', '开始', '開始'),
+  serialNo: t('SERIAL NO.', '序列号', '序列號'),
+  tiltMode: t('Camera tilt mode', '镜头倾斜模式', '鏡頭傾斜模式'),
+};
+
+/** Colour-tag marks (SPEC 19.6): one letter in English, one character in Chinese. */
+export const COLOR_TAG: Record<WireColor | PulseColor | RingColor, L10n> = {
+  red: t('R', '红', '紅'),
+  blue: t('B', '蓝', '藍'),
+  yellow: t('Y', '黄', '黃'),
+  white: t('W', '白', '白'),
+  black: t('K', '黑', '黑'),
+};
+
+/** The printed materials, as the setup screen and the manual name them (added by W1 app UI). */
+export const PAPER = {
+  manual: t('manual', '手册', '手冊'),
+  plate: t('bomb plate', '炸弹底板', '炸彈底板'),
+  toolCards: t('tool cards', '工具卡', '工具卡'),
+  scoreSheet: t('score sheet', '计分表', '計分表'),
+};

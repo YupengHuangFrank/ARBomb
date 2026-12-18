@@ -28,7 +28,7 @@ export class MindARTracker implements Tracker {
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     if (!window.isSecureContext && !local) throw new TrackerError('insecure', 'The camera needs a secure (https) link.');
     if (!WEBGL_OK()) throw new TrackerError('no-webgl', "This browser can't show 3D. Try Chrome or Safari.");
-    if (!navigator.mediaDevices?.getUserMedia) throw new TrackerError('camera-failed', 'This browser has no camera access. Try Chrome or Safari.');
+    if (!navigator.mediaDevices?.getUserMedia) throw new TrackerError('no-camera', 'This browser has no camera access. Try Chrome or Safari.');
     // Load targets first so a missing file gets a clear message.
     let buf: ArrayBuffer;
     try {

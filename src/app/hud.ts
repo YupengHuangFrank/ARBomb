@@ -1,6 +1,8 @@
 // SPEC 14–15: DOM overlays above the canvas (HUD, scanning hint, ready, lost, landscape, end, error).
-import { REASON_TEXT, type EndReason } from '../game/engine';
+import type { EndReason } from '../game/engine';
 import type { Round, Team } from '../game/types';
+import { APP, REASON, tr } from '../i18n/app';
+import { htmlLang, type Lang } from '../i18n/lang';
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -29,16 +31,22 @@ export class Hud {
   private bottom = h('div', 'hud-bottom');
   private status = h('div', 'hud-status');
   muteBtn = h('button', 'hud-btn hud-mute');
-  abortBtn = h('button', 'hud-btn hud-abort', '<span>Hold to abort</span><b></b>');
+  abortBtn = h('button', 'hud-btn hud-abort', '<span></span><b></b>');
   private scan = h('div', 'scan-hint');
   private ready = h('div', 'ready-panel');
-  startBtn = h('button', 'big-btn', 'START');
-  private lost = h('div', 'lost-overlay', '<div class="static"></div><div class="lost-text">Plate out of view</div>');
+  startBtn = h('button', 'big-btn');
+  private lost = h('div', 'lost-overlay', '<div class="static"></div><div class="lost-text"></div>');
   private landscape = h('div', 'landscape-overlay', '<div>Turn your phone upright</div>');
   private message = h('div', 'center-msg');
   end = h('div', 'end-screen');
 
-  constructor(root: HTMLElement) {
+  private T: (k: keyof typeof APP, v?: Record<string, string | number>) => string;
+
+  constructor(root: HTMLElement, readonly lang: Lang = 'en') {
+    this.T = (k, v) => tr(APP[k], lang, v);
+    this.abortBtn.querySelector('span')!.textContent = this.T('holdToAbort');
+    this.startBtn.textContent = this.T('startBtn');
+    this.lost.querySelector('.lost-text')!.textContent = this.T('plateLost');
     this.top.append(this.label, this.clock, this.pips);
     this.bottom.append(this.muteBtn, this.status, this.abortBtn);
     this.ready.append(h('div', 'ready-text'), this.startBtn);
@@ -60,7 +68,7 @@ export class Hud {
   }
 
   setLabel(round: Round, team: Team, attempt: number) {
-    this.label.textContent = `R${round} · Team ${team}` + (attempt > 1 ? ` · try ${attempt}` : '');
+    this.label.textContent = this.T('hudLabel', { round, team }) + (attempt > 1 ? this.T('hudTry', { n: attempt }) : '');
   }
 
   setClock(text: string, visible: boolean, urgent: boolean) {
@@ -74,7 +82,7 @@ export class Hud {
   }
 
   setStatus(text: string) { if (this.status.textContent !== text) this.status.textContent = text; }
-  setMuted(m: boolean) { this.muteBtn.textContent = m ? '🔇' : '🔊'; this.muteBtn.setAttribute('aria-label', m ? 'Unmute' : 'Mute'); }
+  setMuted(m: boolean) { this.muteBtn.textContent = m ? '🔇' : '🔊'; this.muteBtn.setAttribute('aria-label', this.T(m ? 'unmute' : 'mute')); }
 
   private scanKey = '';
   setScanHint(team: Team, tips: boolean) {
@@ -82,12 +90,13 @@ export class Hud {
     const key = `${team}:${tips}`;
     if (key === this.scanKey) return;
     this.scanKey = key;
-    this.scan.innerHTML = `<div class="frame"></div><p>Point at bomb plate <b>${team}</b>.<br>Hold the phone 25–45 cm above it.</p>` +
-      (tips ? '<ul><li>More light</li><li>Flatten the paper</li><li>Avoid glare</li><li>Keep the other team\'s plate out of view</li></ul>' : '');
+    const T = this.T;
+    this.scan.innerHTML = `<div class="frame"></div><p>${T('scanHint', { team })}</p>` +
+      (tips ? `<ul><li>${T('tipLight')}</li><li>${T('tipFlatten')}</li><li>${T('tipGlare')}</li><li>${T('tipRival')}</li></ul>` : '');
   }
 
   setReady(round: Round, n: number, team: Team) {
-    this.ready.querySelector('.ready-text')!.textContent = `Round ${round} · ${n} modules · Team ${team}`;
+    this.ready.querySelector('.ready-text')!.textContent = this.T('ready', { round, n, team });
   }
 
   setAbortProgress(p: number) {
@@ -95,27 +104,28 @@ export class Hud {
   }
 
   showEnd(info: EndInfo, buttons: { next: () => void; retry: () => void; setup: () => void }) {
-    const time = new Date(info.at).toLocaleTimeString([], { hour12: false });
+    const T = this.T;
+    const time = new Date(info.at).toLocaleTimeString(htmlLang(this.lang), { hour12: false });
     const ok = info.result === 'defused';
     this.end.className = `end-screen ${ok ? 'won' : 'lost'}`;
     this.end.innerHTML = `
       <div class="end-card">
-        <div class="end-title">${ok ? 'Bomb defused' : 'Boom'}</div>
-        <div class="end-sub">Round ${info.round} · Team ${info.team}${info.attempt > 1 ? ` · try ${info.attempt}` : ''}</div>
-        ${ok ? '' : `<div class="end-reason">${REASON_TEXT[info.reason ?? 'time']}</div>`}
-        <div class="end-score"><span>Score</span><b data-test="score">${info.score}</b></div>
-        <div class="end-row"><span>Strikes</span><b>${info.strikes}</b></div>
-        <div class="end-row"><span>${ok ? 'Defused at' : 'Ended at'}</span><b>${time}</b></div>
-        <p class="end-note">Write the score on the score sheet. First team to defuse this round: +30.</p>
+        <div class="end-title">${T(ok ? 'defusedTitle' : 'boomTitle')}</div>
+        <div class="end-sub">${T('endSub', { round: info.round, team: info.team })}${info.attempt > 1 ? T('hudTry', { n: info.attempt }) : ''}</div>
+        ${ok ? '' : `<div class="end-reason">${tr(REASON[info.reason ?? 'time'], this.lang)}</div>`}
+        <div class="end-score"><span>${T('score')}</span><b data-test="score">${info.score}</b></div>
+        <div class="end-row"><span>${T('strikes')}</span><b>${info.strikes}</b></div>
+        <div class="end-row"><span>${T(ok ? 'defusedAt' : 'endedAt')}</span><b>${time}</b></div>
+        <p class="end-note">${T('endNote')}</p>
         <div class="end-buttons">
-          ${info.round < 3 ? '<button class="big-btn" data-act="next">Next round</button>' : ''}
-          <button class="btn" data-act="retry">Same round, new bomb</button>
-          <button class="btn ghost" data-act="setup">Back to setup</button>
+          ${info.round < 3 ? `<button class="big-btn" data-act="next">${T('nextRound')}</button>` : ''}
+          <button class="btn" data-act="retry">${T('retry')}</button>
+          <button class="btn ghost" data-act="setup">${T('backToSetup')}</button>
         </div>
       </div>`;
     this.end.querySelector('[data-act="next"]')?.addEventListener('click', buttons.next);
     this.end.querySelector('[data-act="retry"]')!.addEventListener('click', () => {
-      if (confirm('Play this round again with a new bomb? The old result stays on the score sheet only if you wrote it down.')) buttons.retry();
+      if (confirm(T('retryConfirm'))) buttons.retry();
     });
     this.end.querySelector('[data-act="setup"]')!.addEventListener('click', buttons.setup);
   }
@@ -123,16 +133,18 @@ export class Hud {
   destroy() { this.el.remove(); }
 }
 
-export function showError(root: HTMLElement, message: string, reload: boolean, back?: () => void) {
-  const e = h('div', 'error-screen', `<div class="end-card"><div class="end-title">Can't start</div><p>${message}</p></div>`);
+export function showError(root: HTMLElement, message: string, reload: boolean, back?: () => void, lang: Lang = 'en') {
+  const T = (k: keyof typeof APP) => tr(APP[k], lang);
+  const e = h('div', 'error-screen', `<div class="end-card"><div class="end-title">${T('cantStart')}</div><p></p></div>`);
+  e.querySelector('p')!.textContent = message;
   const card = e.firstElementChild!;
   if (reload) {
-    const b = h('button', 'big-btn', 'Reload');
+    const b = h('button', 'big-btn', T('reload'));
     b.onclick = () => location.reload();
     card.appendChild(b);
   }
   if (back) {
-    const b = h('button', 'btn ghost', 'Back to setup');
+    const b = h('button', 'btn ghost', T('backToSetup'));
     b.onclick = () => { e.remove(); back(); };
     card.appendChild(b);
   }

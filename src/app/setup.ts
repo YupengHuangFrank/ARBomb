@@ -1,31 +1,37 @@
 // SPEC 14.1: setup screen.
-import { checkWord, CODE_HINT, newGameCode, normaliseCode } from '../game/code';
+import { checkWord, newGameCode, normaliseCode } from '../game/code';
 import type { Round, Team } from '../game/types';
+import { APP, tr } from '../i18n/app';
+import { LANG_LABELS, LANGS, type Lang } from '../i18n/lang';
 import type { Settings } from './settings';
 
-export function renderSetup(root: HTMLElement, s: Settings, onArm: (s: Settings) => void) {
+/** onLang gets the new language and the form as it is now, so the screen can be redrawn without losing edits. */
+export function renderSetup(root: HTMLElement, s: Settings, lang: Lang, onArm: (s: Settings) => void, onLang: (l: Lang, draft: Settings) => void) {
+  const T = (k: keyof typeof APP, v?: Record<string, string | number>) => tr(APP[k], lang, v);
   const el = document.createElement('div');
   el.className = 'setup';
   el.innerHTML = `
-    <header><h1>AR Bomb Defusal</h1><p>Two teams of three. One Defuser with the phone, two Experts with the manual.</p></header>
-    <label class="field"><span>Game code</span>
+    <div class="seg lang-seg" id="lang" role="group" aria-label="${T('language')}">
+      ${LANGS.map((l) => `<button data-v="${l}" lang="${l}">${LANG_LABELS[l]}</button>`).join('')}</div>
+    <header><h1>${T('title')}</h1><p>${T('tagline')}</p></header>
+    <label class="field"><span>${T('gameCode')}</span>
       <div class="code-row">
         <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" />
-        <div class="check"><small>Check word</small><b id="check"></b></div>
+        <div class="check"><small>${T('checkWord')}</small><b id="check"></b></div>
       </div>
       <small id="code-err" class="err"></small>
     </label>
-    <div class="field"><span>Team</span><div class="seg" id="team">
-      <button data-v="A">Team A</button><button data-v="B">Team B</button></div></div>
-    <div class="field"><span>Round</span><div class="seg" id="round">
+    <div class="field"><span>${T('team')}</span><div class="seg" id="team">
+      <button data-v="A">${T('teamName', { team: 'A' })}</button><button data-v="B">${T('teamName', { team: 'B' })}</button></div></div>
+    <div class="field"><span>${T('round')}</span><div class="seg" id="round">
       <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-    <label class="toggle"><input type="checkbox" id="tags" /><span>Colour tags (colour-blind help)</span></label>
-    <label class="toggle"><input type="checkbox" id="sound" /><span>Sound</span></label>
-    <button id="arm" class="big-btn">Arm the bomb</button>
+    <label class="toggle"><input type="checkbox" id="tags" /><span>${T('colourTags')}</span></label>
+    <label class="toggle"><input type="checkbox" id="sound" /><span>${T('sound')}</span></label>
+    <button id="arm" class="big-btn">${T('arm')}</button>
     <div class="links">
-      <a id="manual" target="_blank" rel="noopener">Print manual</a>
-      <a id="print" target="_blank" rel="noopener">Print plates, cards and score sheet</a>
-      <button id="newgame" class="btn ghost">New game night</button>
+      <a id="manual" target="_blank" rel="noopener">${T('printManual')}</a>
+      <a id="print" target="_blank" rel="noopener">${T('printSheets')}</a>
+      <button id="newgame" class="btn ghost">${T('newGame')}</button>
     </div>`;
   root.appendChild(el);
   const $ = <T extends HTMLElement>(id: string) => el.querySelector<T>(`#${id}`)!;
@@ -49,13 +55,16 @@ export function renderSetup(root: HTMLElement, s: Settings, onArm: (s: Settings)
   const sound = $<HTMLInputElement>('sound');
   tags.checked = s.colourTags;
   sound.checked = s.sound;
+  seg('lang', () => lang, (v) => {
+    if (v !== lang) onLang(v as Lang, { ...state, code: code.value, colourTags: tags.checked, sound: sound.checked });
+  });
 
   const refresh = () => {
     const c = normaliseCode(code.value);
     $('check').textContent = c ? checkWord(c) : '—';
-    $('code-err').textContent = c ? '' : CODE_HINT;
+    $('code-err').textContent = c ? '' : T('codeHint');
     arm.disabled = !c;
-    const q = c ? `?code=${encodeURIComponent(c)}` : '';
+    const q = (c ? `?code=${encodeURIComponent(c)}&` : '?') + `lang=${lang}`;
     $<HTMLAnchorElement>('manual').href = `./manual.html${q}`;
     $<HTMLAnchorElement>('print').href = `./print.html${q}`;
     if (c) state.code = c;
@@ -65,7 +74,7 @@ export function renderSetup(root: HTMLElement, s: Settings, onArm: (s: Settings)
   refresh();
 
   $('newgame').addEventListener('click', () => {
-    if (!confirm('New code means a new manual. Print it before playing.')) return;
+    if (!confirm(T('newGameConfirm'))) return;
     const r = new Uint32Array(2);
     crypto.getRandomValues(r);
     code.value = newGameCode(r[0], r[1]);

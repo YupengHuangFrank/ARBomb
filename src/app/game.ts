@@ -10,7 +10,7 @@ import { ACTION_MODULE, RoundEngine, type Action, type GameEvent } from '../game
 import { GyroSim, type Vec2 } from '../game/gyro';
 import { ringCentres } from '../game/modules/others';
 import { formatClock } from '../game/timer';
-import { MODULE_NAMES, TOOLS, type Answers, type Bomb, type ModuleId, type Round, type Team, type Tool } from '../game/types';
+import { TOOLS, type Answers, type Bomb, type ModuleId, type Round, type Team, type Tool } from '../game/types';
 import { BombView, type CasingOverride } from '../render/bombView';
 import type { ViewCtx } from '../render/modules';
 import { ToolFeedback } from '../render/tools';
@@ -19,10 +19,13 @@ import { fx } from './effects';
 import { Hud, showError } from './hud';
 import { loadRecord, roundKey, saveAttempt, saveRecord, saveSettings, type Settings } from './settings';
 import { isTap, pickNearest } from './tap';
+import { APP, TRACKER_ERROR, tr } from '../i18n/app';
+import { MODULE } from '../i18n/glossary';
+import type { Lang } from '../i18n/lang';
 
 export type AppPhase = 'arming' | 'scanning' | 'ready' | 'playing' | 'defused' | 'exploded' | 'end' | 'error';
 
-export interface GameOptions extends Settings { attempt: number; sim: boolean; test: boolean; debug: boolean }
+export interface GameOptions extends Settings { attempt: number; sim: boolean; test: boolean; debug: boolean; lang: Lang }
 
 const CALIBRATION_MS = 2000;
 const ABORT_HOLD_MS = 2000;
@@ -68,7 +71,7 @@ export class Game {
     this.stage = document.createElement('div');
     this.stage.className = 'stage';
     root.appendChild(this.stage);
-    this.hud = new Hud(root);
+    this.hud = new Hud(root, opts.lang);
     this.synth.muted = !opts.sound;
     this.hud.setMuted(!opts.sound);
     // Every tap re-resumes audio: iOS suspends ("interrupts") the AudioContext after the phone is locked.
@@ -110,7 +113,7 @@ export class Game {
   }
 
   private buildView() {
-    this.view = new BombView(this.bomb, { colourTags: this.opts.colourTags, override: this.casing });
+    this.view = new BombView(this.bomb, { colourTags: this.opts.colourTags, override: this.casing, lang: this.opts.lang });
     this.tracker!.bombRoot.add(this.view.root);
   }
 
@@ -132,7 +135,7 @@ export class Game {
     }
     if (this.finishedOnOpen()) { this.phase = 'end'; this.showEnd(); return; }
     this.phase = 'arming';
-    this.hud.setVisible({ message: 'Starting camera…' });
+    this.hud.setVisible({ message: tr(APP.startingCamera, this.opts.lang) });
     try {
       if (this.opts.sim) {
         const { SimTracker } = await import('../ar/simTracker');
@@ -149,9 +152,9 @@ export class Game {
     } catch (e) {
       this.phase = 'error';
       this.hud.setVisible({});
-      const msg = e instanceof TrackerError ? e.message : 'The camera could not start. Reload and try again.';
+      const msg = tr(e instanceof TrackerError ? TRACKER_ERROR[e.kind] : APP.cameraGeneric, this.opts.lang);
       const reload = !(e instanceof TrackerError) || e.kind !== 'insecure';
-      showError(this.root, msg, reload, () => this.exit());
+      showError(this.root, msg, reload, () => this.exit(), this.opts.lang);
       console.error(e);
       return;
     }
@@ -393,10 +396,11 @@ export class Game {
     });
     let status = '';
     const pending = this.cards.pending(this.now(), p === 'playing' && this.bomb.modules.includes('toollock') && !this.engine.isSolved('toollock'));
-    if (lost) status = 'Plate out of view';
-    else if (pending) status = 'Tool card: hold steady…';
-    else if (this.view?.focused) status = `${MODULE_NAMES[this.view.focused]}: move closer if needed`;
-    else if (p === 'playing') status = 'Tap a module to select it';
+    const L = this.opts.lang;
+    if (lost) status = tr(APP.plateLost, L);
+    else if (pending) status = tr(APP.toolHold, L);
+    else if (this.view?.focused) status = tr(APP.moduleCloser, L, { module: MODULE[this.view.focused][L] });
+    else if (p === 'playing') status = tr(APP.tapModule, L);
     this.hud.setStatus(status);
   }
 

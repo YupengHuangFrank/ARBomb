@@ -137,3 +137,73 @@ test('reload resumes the round', async ({ page }) => {
   await waitPhase(page, ['playing']);
   expect((await state(page)).strikes).toBe(1);
 });
+
+// Chinese UI: setup screen, HUD and end screen in the chosen language; a full round still plays.
+const solveAll = () => {
+  const g = (window as any).__game;
+  const a = g.answers();
+  if (a.wires) g.act('wires', { t: 'cutWire', pos: a.wires });
+  if (a.keypad) for (const k of a.keypad) g.act('keypad', { t: 'pressKey', glyph: k });
+  if (a.pulse) { g.act('pulse', { t: 'dialSet', value: a.pulse }); g.act('pulse', { t: 'send' }); }
+  if (a.gyro) { g.act('gyro', { t: 'gyroStart' }); for (const s of a.gyro) g.act('gyro', { t: 'gyroHold', ring: s.ring }); }
+  if (a.toollock) g.act('toollock', { t: 'presentTool', tool: a.toollock });
+};
+
+const ZH = {
+  'zh-Hans': { arm: '启动炸弹', team: 'A 队', label: '第1回合 · A 队', start: '开始', abort: '长按中止', status: '点一下模块来选中它', defused: '炸弹已拆除', reason: '时间到了' },
+  'zh-Hant': { arm: '啟動炸彈', team: 'A 隊', label: '第1回合 · A 隊', start: '開始', abort: '長按中止', status: '點一下模組來選取它', defused: '炸彈已拆除', reason: '時間到了' },
+};
+
+for (const [lang, w] of Object.entries(ZH)) {
+  test(`${lang}: setup, HUD and end screen in Chinese; a round plays`, async ({ page }) => {
+    await page.goto(`/?${Q}&lang=${lang}`);
+    await page.waitForFunction(() => (window as any).__game);
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang);
+    await expect(page.locator('#arm')).toHaveText(w.arm);
+    await expect(page.locator('#team button[data-v="A"]')).toHaveText(w.team);
+    await expect(page.locator(`#lang button[data-v="${lang}"]`)).toHaveClass(/on/);
+    await expect(page.locator('#manual')).toHaveAttribute('href', `./manual.html?code=CLASSIC-00&lang=${lang}`);
+    await expect(page.locator('#print')).toHaveAttribute('href', `./print.html?code=CLASSIC-00&lang=${lang}`);
+    await page.click('#arm');
+    await waitPhase(page, ['ready']);
+    await expect(page.locator('.hud-label')).toHaveText(w.label);
+    await expect(page.locator('.ready-panel .big-btn')).toHaveText(w.start);
+    await expect(page.locator('.hud-abort span')).toHaveText(w.abort);
+    await page.click('.ready-panel .big-btn');
+    await waitPhase(page, ['playing']);
+    await expect(page.locator('.hud-status')).toHaveText(w.status);
+    await page.evaluate(solveAll);
+    expect((await state(page)).result).toBe('defused');
+    await waitPhase(page, ['end']);
+    await expect(page.locator('.end-title')).toHaveText(w.defused);
+    // A second round in the same language, lost on time: the reason is translated too.
+    await page.click('[data-act="next"]');
+    await waitPhase(page, ['ready']);
+    await expect(page.locator('.hud-label')).toHaveText(w.label.replace('1', '2'));
+    await page.evaluate(() => { const g = (window as any).__game; g.start(); g.setTime(300000); });
+    await waitPhase(page, ['end']);
+    await expect(page.locator('.end-reason')).toHaveText(w.reason);
+  });
+}
+
+test('language picker re-renders setup, keeps the form, persists, and feeds the print links', async ({ page }) => {
+  await page.goto('/?sim=1&test=1');
+  await page.waitForFunction(() => (window as any).__game);
+  await expect(page.locator('#arm')).toHaveText('Arm the bomb');
+  await page.fill('#code', 'frost27');
+  await page.click('#team button[data-v="B"]');
+  await page.click('#lang button[data-v="zh-Hant"]');
+  await expect(page.locator('#arm')).toHaveText('啟動炸彈');
+  expect(await page.evaluate(() => document.documentElement.lang)).toBe('zh-Hant');
+  await expect(page.locator('#code')).toHaveValue('FROST-27');
+  await expect(page.locator('#team button[data-v="B"]')).toHaveClass(/on/);
+  await expect(page.locator('#manual')).toHaveAttribute('href', './manual.html?code=FROST-27&lang=zh-Hant');
+  await page.click('#lang button[data-v="zh-Hans"]');
+  await expect(page.locator('#arm')).toHaveText('启动炸弹');
+  await page.goto('/?sim=1&test=1');
+  await page.waitForFunction(() => (window as any).__game);
+  await expect(page.locator('#arm')).toHaveText('启动炸弹');
+  await page.click('#lang button[data-v="en"]');
+  await expect(page.locator('#arm')).toHaveText('Arm the bomb');
+  await expect(page.locator('#manual')).toHaveAttribute('href', './manual.html?code=CLASSIC-00&lang=en');
+});

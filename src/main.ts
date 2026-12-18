@@ -1,9 +1,12 @@
 import './app/styles.css';
 import { Game } from './app/game';
 import { renderSetup } from './app/setup';
-import { loadAttempt, loadSettings, saveSettings } from './app/settings';
+import { loadAttempt, loadSettings, saveSettings, type Settings } from './app/settings';
 import { normaliseCode } from './game/code';
 import type { Round, Team } from './game/types';
+import { APP } from './i18n/app';
+import { detectLang, saveLang } from './i18n/detect';
+import { htmlLang, type Lang } from './i18n/lang';
 import { installTestHooks } from './test-hooks';
 
 const params = new URLSearchParams(location.search);
@@ -12,6 +15,13 @@ const root = document.getElementById('app')!;
 let game: Game | null = null;
 let setupEl: HTMLElement | null = null;
 let firstSetup = true;
+let lang: Lang = detectLang();
+
+function applyLang() {
+  document.documentElement.lang = htmlLang(lang);
+  document.title = APP.title[lang];
+}
+applyLang();
 
 function settingsFromUrl() {
   const s = loadSettings();
@@ -24,23 +34,29 @@ function settingsFromUrl() {
   return s;
 }
 
-function showSetup() {
+function showSetup(draft?: Settings) {
   game = null;
   setupEl?.remove();
-  const initial = firstSetup ? settingsFromUrl() : loadSettings();
+  const initial = draft ?? (firstSetup ? settingsFromUrl() : loadSettings());
   firstSetup = false;
-  setupEl = renderSetup(root, initial, (s) => {
+  const onLang = (l: Lang, d: Settings) => {
+    lang = l;
+    saveLang(l);
+    applyLang();
+    showSetup(d);
+  };
+  setupEl = renderSetup(root, initial, lang, (s) => {
     saveSettings(s);
     setupEl?.remove();
     setupEl = null;
-    game = new Game(root, { ...s, attempt: loadAttempt(s.code, s.team, s.round), ...flags }, showSetup);
+    game = new Game(root, { ...s, attempt: loadAttempt(s.code, s.team, s.round), ...flags, lang }, () => showSetup());
     if (flags.debug) {
       game.debugEl = document.createElement('pre');
       game.debugEl.className = 'debug';
       root.appendChild(game.debugEl);
     }
     void game.arm();
-  });
+  }, onLang);
 }
 if (flags.test) installTestHooks(() => game, () => (document.getElementById('arm') as HTMLButtonElement | null)?.click());
 showSetup();

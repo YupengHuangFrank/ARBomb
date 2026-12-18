@@ -7,7 +7,9 @@ import { box, COLORS, DIM, label, mat, orient, setLed, slotPosition, led, type I
 import {
   blankCover, GyroView, KeypadView, ModuleView, PulseView, TimerView, ToolLockView, WiresView, type ViewCtx,
 } from './modules';
-import { staticText } from './textures';
+import { BOMB_LABEL } from '../i18n/glossary';
+import type { Lang } from '../i18n/lang';
+import { fontFor, SANS, staticText } from './textures';
 
 export interface CasingOverride {
   casing: THREE.Object3D;                       // replaces the procedural casing
@@ -25,7 +27,10 @@ export class BombView {
   private endAt = -1;
   private endKind: 'defused' | 'exploded' | null = null;
 
-  constructor(readonly bomb: Bomb, opts: { colourTags: boolean; override?: CasingOverride | null }) {
+  private lang: Lang;
+
+  constructor(readonly bomb: Bomb, opts: { colourTags: boolean; override?: CasingOverride | null; lang?: Lang }) {
+    this.lang = opts.lang ?? 'en';
     const C = DIM.casing;
     if (opts.override) {
       this.casing = opts.override.casing;
@@ -56,7 +61,7 @@ export class BombView {
     serial.position.set(0, C.y / 2 + 0.0015, C.z / 2);
     orient(serial, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
     this.root.add(serial);
-    const sn = label(staticText('SERIAL NO.', { width: 1024, height: 256, bg: '#3a3f44', color: '#cfd6dc', size: 130, font: 'system-ui, sans-serif' }), 0.12, 0.03);
+    const sn = label(staticText(BOMB_LABEL.serialNo[this.lang], { width: 1024, height: 256, bg: '#3a3f44', color: '#cfd6dc', size: 130, font: fontFor(this.lang, SANS) }), 0.12, 0.03);
     sn.position.set(0, C.y / 2 + 0.0015, C.z / 2 + 0.048);
     orient(sn, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0));
     this.root.add(sn);
@@ -110,10 +115,10 @@ export class BombView {
 
   private makeModule(id: ModuleId, tags: boolean): ModuleView {
     switch (id) {
-      case 'wires': return new WiresView(this.bomb, tags);
+      case 'wires': return new WiresView(this.bomb, tags, this.lang);
       case 'keypad': return new KeypadView(this.bomb);
-      case 'pulse': return new PulseView(this.bomb, tags);
-      case 'gyro': return new GyroView(this.bomb);
+      case 'pulse': return new PulseView(this.bomb, tags, this.lang);
+      case 'gyro': return new GyroView(this.bomb, this.lang);
       case 'toollock': return new ToolLockView(this.bomb);
     }
   }
