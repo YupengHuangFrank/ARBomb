@@ -89,8 +89,18 @@ Shared core (lead, done): `src/i18n/lang.ts` (Lang = en | zh-Hans | zh-Hant, LAN
 and the manual MUST take these words from the glossary. Each workstream works in its own git worktree;
 the lead merges. Put decision lines in your own section below (the lead moves them to DECISIONS.md).
 
-## W1 App UI in Chinese — owner: i18n-app subagent — status: not started
+## W1 App UI in Chinese — owner: i18n-app subagent — status: done, merged into main (verified: tsc clean; vitest 85/85 incl. new i18n-app test; playwright sim 10/10 incl. 3 new zh tests; screenshots checked in both scripts)
+
+- Files: src/i18n/app.ts (new), src/i18n/glossary.ts (append only: BOMB_LABEL, COLOR_TAG, PAPER), src/main.ts, src/app/{setup,hud,game}.ts, src/app/styles.css, src/ar/{tracker,mindarTracker}.ts, src/render/{textures,modules,bombView}.ts, tests/unit/i18n-app.test.ts, tests/e2e/sim.spec.ts
+- Not verified: CJK fonts on real iOS/Android.
+- Decisions:
+  - 2026-12-17 · 14.1 · Language picker is a three-button segment above the title; switching keeps unsaved form edits · choice visible first, a mistap costs nothing
+  - 2026-12-17 · 21 · Language stored only under `arbomb:lang`, not in `arbomb:settings` · keeps saveSettings to the SPEC 21 fields; ?lang= still wins on load
+  - 2026-12-17 · 19.3 · Words on the 3D bomb are translated (SEND 发送/送出, START 开始/開始, SERIAL NO. 序列号/序列號); serial, ICE/VOX, codes stay Latin · they must match the manual's words
+  - 2026-12-17 · 19.6 · Chinese colour tags show 红 蓝 黄 白 黑 instead of R/B/Y/W/K · a Chinese player says the colour word
+  - 2026-12-17 · 16 · TrackerError gains kind `no-camera`, split from `camera-failed` · errors are translated by kind and the two had different texts
+  - 2026-12-17 · 14.1 · "New game night" is 换新的游戏代码 / 換新的遊戲代碼 · literal "game night" reads oddly; the confirm explains the new manual
 
 ## W2 Chinese manual + print pages, phone-readable manual — owner: manual subagent — status: not started
 
-## W3 Landscape play — owner: landscape subagent — status: not started
+## W3 Landscape play — owner: landscape subagent — status: in progress
