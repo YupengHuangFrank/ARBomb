@@ -78,3 +78,19 @@ Decisions:
 - 2026-12-17 · 11.4 · Completing a gyro step resets the hold timer only; the bubble stays where it is · SPEC lists every reset case and this is not one.
 - 2026-12-17 · 17.7 · Camera-tilt fallback g is captured at START and applied after 1 s without motion data · matches "no events within 1 s of START" without losing the START pose.
 - 2026-12-17 · 17.8 · Landscape overlay shows in scanning, ready and playing (AR only) · SPEC 14 qualifies only the lost overlay as playing-only.
+
+---
+
+# Batch 2 (2026-12-17): Chinese, landscape, phone-readable manual
+
+Shared core (lead, done): `src/i18n/lang.ts` (Lang = en | zh-Hans | zh-Hant, LANG_LABELS, parseLang, pick),
+`src/i18n/detect.ts` (?lang= → localStorage `arbomb:lang` → browser language), `src/i18n/glossary.ts`
+(shared vocabulary: roles, modules, colours, glyphs, tools, lock icons, terms; `toolLabel`). Both the app
+and the manual MUST take these words from the glossary. Each workstream works in its own git worktree;
+the lead merges. Put decision lines in your own section below (the lead moves them to DECISIONS.md).
+
+## W1 App UI in Chinese — owner: i18n-app subagent — status: not started
+
+## W2 Chinese manual + print pages, phone-readable manual — owner: manual subagent — status: not started
+
+## W3 Landscape play — owner: landscape subagent — status: not started
