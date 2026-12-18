@@ -11,7 +11,7 @@ const chromePaths = [
 ];
 const hasChrome = chromePaths.some((p) => existsSync(p));
 const channel = hasChrome ? 'chrome' : undefined;
-const PORT = 5199;
+const PORT = Number(process.env.PW_PORT) || 5199; // PW_PORT lets parallel worktrees run e2e at once
 const gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const fake = (file: string) => [
   ...gl,

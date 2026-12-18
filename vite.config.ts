@@ -8,6 +8,8 @@ const plainHttp = process.env.ARBOMB_HTTP === '1';
 
 export default defineConfig({
   base: './',
+  // ARBOMB_VITE_CACHE: separate dep cache per worktree when node_modules is shared through a junction.
+  ...(process.env.ARBOMB_VITE_CACHE ? { cacheDir: process.env.ARBOMB_VITE_CACHE } : {}),
   plugins: plainHttp ? [] : [basicSsl()],
   server: { port: 5173 },
   // MindAR's compiler references node-fetch on a Node-only path; never used in the browser.
