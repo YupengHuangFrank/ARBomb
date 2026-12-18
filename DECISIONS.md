@@ -34,15 +34,15 @@ Choices not covered by `SPEC.md`, one line each: `date · section · decision ·
 - 2026-12-17 · 11.4 · Completing a gyro step resets the hold timer only; the bubble stays where it is · SPEC lists every reset case and this is not one.
 - 2026-12-17 · 17.7 · Camera-tilt fallback g is captured at START and applied after 1 s without motion data · matches "no events within 1 s of START" without losing the START pose.
 - 2026-12-17 · 17.8 · Landscape overlay shows in scanning, ready and playing (AR only) · SPEC 14 qualifies only the lost overlay as playing-only.
-2026-12-17 · 14.1 · Language picker is a three-button segment above the title; switching keeps unsaved form edits · choice visible first, a mistap costs nothing
-2026-12-17 · 21 · Language stored only under `arbomb:lang`, not in `arbomb:settings` · keeps saveSettings to the SPEC 21 fields; ?lang= still wins on load
-2026-12-17 · 19.3 · Words on the 3D bomb are translated (SEND 发送/送出, START 开始/開始, SERIAL NO. 序列号/序列號); serial, ICE/VOX, codes stay Latin · they must match the manual's words
-2026-12-17 · 19.6 · Chinese colour tags show 红 蓝 黄 白 黑 instead of R/B/Y/W/K · a Chinese player says the colour word
-2026-12-17 · 16 · TrackerError gains kind `no-camera`, split from `camera-failed` · errors are translated by kind and the two had different texts
-2026-12-17 · 14.1 · "New game night" is 换新的游戏代码 / 換新的遊戲代碼 · literal "game night" reads oddly; the confirm explains the new manual
-2026-12-17 · 17 · Device→camera gravity: components rotated by +screen angle (frame by −angle); angle from screen.orientation.angle, else window.orientation · DeviceMotion is in the device frame while MindAR's camera frame follows the screen
-2026-12-17 · 17.5 · Sign calibration is not reset on rotation · dot(n_c, g_c) is rotation-invariant and the sign is a browser property
-2026-12-17 · 16.2 · No width/height constraints on MindAR's camera request · the browser already rotates the stream, tracking cost grows with input size, and the constraints are inside vendored code
-2026-12-17 · 16.2 · Call MindAR resize() on resize/orientationchange/screen.orientation change/video resize, plus 150/400/1000 ms later · MindAR only listens to window resize and phones flip the stream after the window
-2026-12-17 · 15 · Landscape layout applies to orientation: landscape and max-height ≤ 540 px · phone landscape only; desktop sim windows keep the normal HUD
-2026-12-17 · 18 · Rotation that drops tracking clears module focus like any plate loss · same rule as SPEC 16.3
+- 2026-12-17 · 14.1 · Language picker is a three-button segment above the title; switching keeps unsaved form edits · choice visible first, a mistap costs nothing
+- 2026-12-17 · 21 · Language stored only under `arbomb:lang`, not in `arbomb:settings` · keeps saveSettings to the SPEC 21 fields; ?lang= still wins on load
+- 2026-12-17 · 19.3 · Words on the 3D bomb are translated (SEND 发送/送出, START 开始/開始, SERIAL NO. 序列号/序列號); serial, ICE/VOX, codes stay Latin · they must match the manual's words
+- 2026-12-17 · 19.6 · Chinese colour tags show 红 蓝 黄 白 黑 instead of R/B/Y/W/K · a Chinese player says the colour word
+- 2026-12-17 · 16 · TrackerError gains kind `no-camera`, split from `camera-failed` · errors are translated by kind and the two had different texts
+- 2026-12-17 · 14.1 · "New game night" is 换新的游戏代码 / 換新的遊戲代碼 · literal "game night" reads oddly; the confirm explains the new manual
+- 2026-12-17 · 17 · Device→camera gravity: components rotated by +screen angle (frame by −angle); angle from screen.orientation.angle, else window.orientation · DeviceMotion is in the device frame while MindAR's camera frame follows the screen
+- 2026-12-17 · 17.5 · Sign calibration is not reset on rotation · dot(n_c, g_c) is rotation-invariant and the sign is a browser property
+- 2026-12-17 · 16.2 · No width/height constraints on MindAR's camera request · the browser already rotates the stream, tracking cost grows with input size, and the constraints are inside vendored code
+- 2026-12-17 · 16.2 · Call MindAR resize() on resize/orientationchange/screen.orientation change/video resize, plus 150/400/1000 ms later · MindAR only listens to window resize and phones flip the stream after the window
+- 2026-12-17 · 15 · Landscape layout applies to orientation: landscape and max-height ≤ 540 px · phone landscape only; desktop sim windows keep the normal HUD
+- 2026-12-17 · 18 · Rotation that drops tracking clears module focus like any plate loss · same rule as SPEC 16.3
