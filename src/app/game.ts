@@ -297,7 +297,6 @@ export class Game {
     this.process(this.engine.tick(now));
 
     const plate = tr.plateVisible;
-    const landscape = tr.mode === 'ar' && window.innerWidth > window.innerHeight;
     if (this.phase === 'scanning' && plate) {
       if (this.plateFoundAt < 0) this.plateFoundAt = t;
       this.phase = this.engine.phase === 'playing' ? 'playing' : 'ready';
@@ -311,7 +310,7 @@ export class Game {
     this.wasLost = lost;
 
     this.calibrate(t, plate);
-    if (this.phase === 'playing' && !lost && !landscape) this.updateGyro(dt);
+    if (this.phase === 'playing' && !lost) this.updateGyro(dt);
     this.updateCards(now);
 
     if (this.view) {
@@ -326,7 +325,7 @@ export class Game {
       if (this.phase === 'playing') this.ticks(rem);
     }
     for (const f of this.feedback.values()) f.update(t);
-    this.updateHud(t, lost, landscape);
+    this.updateHud(t, lost);
     this.updateAbort(t);
     this.updateDebug();
     tr.renderer.render(tr.scene, tr.camera);
@@ -385,14 +384,14 @@ export class Game {
     for (const tool of presented) this.handleAction('toollock', { t: 'presentTool', tool });
   }
 
-  private updateHud(t: number, lost: boolean, landscape: boolean) {
+  private updateHud(t: number, lost: boolean) {
     const p = this.phase;
     if (p === 'end' || p === 'error' || p === 'arming') return;
     const scanning = p === 'scanning';
     if (scanning) this.hud.setScanHint(this.opts.team, t - this.scanSince > 20_000);
     this.hud.setVisible({
       bars: p === 'playing' || p === 'ready' || p === 'defused' || p === 'exploded',
-      scan: scanning, ready: p === 'ready', lost, landscape,
+      scan: scanning, ready: p === 'ready', lost,
     });
     let status = '';
     const pending = this.cards.pending(this.now(), p === 'playing' && this.bomb.modules.includes('toollock') && !this.engine.isSolved('toollock'));

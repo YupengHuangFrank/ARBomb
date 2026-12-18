@@ -103,4 +103,17 @@ the lead merges. Put decision lines in your own section below (the lead moves th
 
 ## W2 Chinese manual + print pages, phone-readable manual — owner: manual subagent — status: not started
 
-## W3 Landscape play — owner: landscape subagent — status: in progress
+## W3 Landscape play — owner: landscape subagent — status: done, merged into main (verified: tsc clean; vitest; playwright sim+track-plate+track-card all pass incl. landscape-sim (3) and landscape-track-plate (5: landscape tracking, resize refit, phone-style turning camera stream CW/CCW, armed portrait→landscape); rotation tests fail with the refit listeners disabled)
+
+- Landscape overlay removed; gyro physics runs in both orientations.
+- gravity.ts: deviceToScreen/screenAngle/normAngle; DeviceMotion device frame → screen/camera frame; calibration kept across rotation.
+- mindarTracker.ts: mind.resize() on resize, orientationchange, screen.orientation change, video resize, plus 150/400/1000 ms re-runs; ?debug=1 shows video size + angle.
+- styles.css: compact landscape HUD, scan hint, ready panel, two-column end screen (orientation: landscape and max-height ≤ 540 px).
+- Needs a real phone: stream flip timing on iOS/Android; bubble direction in both landscape directions; side notch insets; brief "plate out of view" flash while turning.
+- Decisions:
+  - 2026-12-17 · 17 · Device→camera gravity: components rotated by +screen angle (frame by −angle); angle from screen.orientation.angle, else window.orientation · DeviceMotion is in the device frame while MindAR's camera frame follows the screen
+  - 2026-12-17 · 17.5 · Sign calibration is not reset on rotation · dot(n_c, g_c) is rotation-invariant and the sign is a browser property
+  - 2026-12-17 · 16.2 · No width/height constraints on MindAR's camera request · the browser already rotates the stream, tracking cost grows with input size, and the constraints are inside vendored code
+  - 2026-12-17 · 16.2 · Call MindAR resize() on resize/orientationchange/screen.orientation change/video resize, plus 150/400/1000 ms later · MindAR only listens to window resize and phones flip the stream after the window
+  - 2026-12-17 · 15 · Landscape layout applies to orientation: landscape and max-height ≤ 540 px · phone landscape only; desktop sim windows keep the normal HUD
+  - 2026-12-17 · 18 · Rotation that drops tracking clears module focus like any plate loss · same rule as SPEC 16.3
