@@ -1,11 +1,14 @@
 /* Expert manual, portrait (SPEC 25.2). Page content box: 7.5 x 10 in. */
 @page { size: letter; margin: 0.5in; }
 
-.page { width: 7.5in; height: 9.95in; display: flex; flex-direction: column; }
+.page { width: 7.5in; height: 9.95in; display: flex; flex-direction: column; font-size: 12.5pt; }
+.page[data-page='1'] { font-size: 11pt; } /* the wires page is the fullest */
+.page .small { font-size: 10pt; }
 .ph {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 12px;
   border-bottom: 2.5px solid #111;
   padding-bottom: 4px;
   margin-bottom: 10px;
@@ -18,13 +21,13 @@
   border-top: 1px solid #111;
   padding-top: 4px;
   margin-top: 6px;
-  font-size: 8.5pt;
+  font-size: 9pt;
   text-align: center;
 }
-h2 { font-size: 15pt; margin-top: 0.2em; }
-h3 { font-size: 11.5pt; margin-top: 0.5em; }
+h2 { font-size: 16pt; margin-top: 0.2em; }
+h3 { font-size: 12.5pt; margin-top: 0.5em; }
 .rule {
-  font-size: 12pt;
+  font-size: 13pt;
   font-weight: 700;
   border-left: 5px solid #111;
   padding: 4px 0 4px 10px;
@@ -33,36 +36,48 @@ h3 { font-size: 11.5pt; margin-top: 0.5em; }
 
 /* Twist box */
 .twist { border: 2.5px solid #111; border-radius: 6px; padding: 7px 12px 4px; margin-bottom: 10px; background: #f2f2f2; }
-.twist h3 { margin: 0 0 3px; font-size: 11.5pt; }
+.twist h3 { margin: 0 0 3px; font-size: 12.5pt; }
 .twist ul { list-style: none; padding: 0; margin: 0 0 3px; }
 .twist li { margin: 1px 0; }
+.twist h3 .small { font-weight: 400; margin-left: 0.5em; }
 
-/* Page 1: wires */
-.wgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0; }
+/* Page 1: wires. One grid: three maps on the first row, three sentence lists on the second. */
+.wgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; margin: 6px 0; }
 .wgrid svg { width: 100%; height: auto; display: block; }
-.sentences { margin-top: 8px; font-size: 8.8pt; line-height: 1.28; }
-.sentences h4 { font-size: 9.5pt; margin: 0 0 2px; }
-.sentences ol { padding-left: 1.2em; margin: 0; }
-.sentences li { margin-bottom: 2px; }
+.wtext { margin-top: 2px; font-size: 9.8pt; line-height: 1.25; }
+.wtext h4 { font-size: 10.5pt; margin: 0 0 1px; }
+.wtext ol { padding-left: 1.3em; margin: 0; }
+.wtext li { margin-bottom: 1px; }
 
 /* Page 2: keypad */
 .ggrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 14px; }
 .gcell { border: 2px solid #111; border-radius: 6px; padding: 10px 4px 8px; text-align: center; }
 .gcell svg { display: block; margin: 0 auto 4px; }
-.gname { font-size: 11pt; font-weight: 600; }
+.gname { font-size: 12pt; font-weight: 600; }
 .gnum { font-size: 24pt; font-weight: 800; line-height: 1.1; }
 
 /* Page 3: pulse */
-.blink { display: block; margin: 4px 0 10px; max-width: 100%; height: auto; }
+.blink { margin: 6px 0 10px; max-width: 6.4in; }
+.blink .segs { display: flex; height: 40px; border: 1.5px solid #111; }
+.blink .seg {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  flex-basis: 0; min-width: 0; font-size: 10pt; font-weight: 700; line-height: 1.1;
+  border-right: 1.5px solid #111; overflow: hidden;
+}
+.blink .seg:last-child { border-right: 0; }
+.blink .on { background: #999; }
+.blink .off { background: #fff; }
+.blink .dark { background: #111; color: #fff; }
+.blink figcaption { font-size: 9.5pt; color: #333; margin-top: 2px; }
 .ptable, .gtable, .ltable { border-collapse: collapse; width: 100%; margin: 8px 0; }
-.ptable th, .ptable td, .gtable th, .gtable td, .ltable th, .ltable td { border: 1.5px solid #111; padding: 6px 10px; text-align: left; }
+.ptable th, .ptable td, .gtable th, .gtable td, .ltable th, .ltable td { border: 1.5px solid #111; padding: 5px 10px; text-align: left; }
 .ptable thead th, .gtable thead th, .ltable thead th { background: #e4e4e4; }
-.ptable td { font-size: 12pt; }
+.ptable td { font-size: 13pt; }
 .ptable .dash { margin: 0 0.4em; }
 .ptable .freq { font-size: 17pt; font-weight: 800; font-family: Consolas, 'Courier New', monospace; text-align: center; width: 1.6in; }
 
 /* Page 4: edgework */
-.edge { display: block; margin: 4px auto 6px; max-width: 100%; height: auto; }
+.edge { display: block; margin: 4px auto 6px; width: 5.2in; max-width: 100%; height: auto; }
 .edgelist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .edgelist > div { border: 1.5px solid #111; border-radius: 6px; padding: 6px 10px; }
 .edgelist h3 { margin-top: 0; }
@@ -70,14 +85,118 @@ h3 { font-size: 11.5pt; margin-top: 0.5em; }
 
 /* Page 5: gyro */
 .gyro-top { display: grid; grid-template-columns: 230px 1fr; gap: 16px; align-items: start; }
-.gtable td { font-size: 12pt; }
-.gtable td:first-child { width: 1.9in; font-weight: 700; }
+.dish svg { display: block; width: 220px; height: auto; }
+.dish figcaption { font-size: 9.5pt; color: #333; text-align: center; }
+.gtable td { font-size: 13pt; }
+.gtable td:first-child { width: 2in; font-weight: 700; }
 
 /* Page 6: tool lock */
 .licons { display: flex; justify-content: space-around; margin: 10px 0 14px; }
 .licon { text-align: center; border: 2px solid #111; border-radius: 10px; padding: 14px 24px 8px; }
+.licon svg { display: block; margin: 0 auto; }
 .lname { font-size: 14pt; font-weight: 700; margin-top: 4px; }
 .ltable th svg { vertical-align: middle; margin-right: 10px; }
 .ltable tbody th { font-size: 13pt; width: 2in; }
 .ltable td { font-size: 17pt; font-weight: 800; text-align: center; }
-.ltable thead th:not(:first-child) { text-align: center; font-size: 12pt; }
+.ltable thead th:not(:first-child) { text-align: center; font-size: 12.5pt; }
+
+/* Contents bar: screen only (hidden in print by .screen-only). */
+@media screen {
+  .toc {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; gap: 6px; overflow-x: auto; white-space: nowrap;
+    max-width: 8.5in; margin: 0 auto 16px; padding: 8px 10px;
+    background: #111; border-radius: 6px; scrollbar-width: thin;
+  }
+  .toc a {
+    flex: none; color: #fff; text-decoration: none; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px; background: #333;
+  }
+  .toc a:hover, .toc a:focus-visible { background: #ffd400; color: #111; }
+  [id^='sec-'] { scroll-margin-top: 70px; }
+}
+
+/* ---------- Phone: one large-type column for reading on screen. Print is unaffected. ---------- */
+@media screen and (max-width: 700px) {
+  body { background: #fff; padding: 0 0 40px; font-size: 18px; line-height: 1.5; }
+  :lang(zh) body { font-size: 19px; line-height: 1.65; }
+  .howto { margin: 0; border-width: 0 0 2px; border-radius: 0; font-size: 17px; }
+  :lang(zh) .howto { font-size: 18px; }
+  .toc { margin: 0; border-radius: 0; max-width: none; padding: 8px; }
+  .toc a { padding: 8px 14px; font-size: 16px; }
+  [id^='sec-'] { scroll-margin-top: 64px; }
+
+  .page, .page[data-page] {
+    width: auto; height: auto; overflow: visible; display: block;
+    margin: 0; padding: 18px 16px 8px; box-shadow: none; font-size: 1em;
+    border-bottom: 6px solid #111;
+  }
+  .page .small { font-size: 16px; }
+  :lang(zh) .page .small { font-size: 18px; }
+  .ph { flex-direction: column-reverse; gap: 2px; align-items: flex-start; border-bottom-width: 2px; }
+  .ph .role { font-size: 14px; color: #444; font-weight: 600; }
+  .ph .ptitle { font-size: 15px; display: none; }
+  .pf { font-size: 14px; margin-top: 16px; padding: 8px 0; }
+  h2 { font-size: 28px; margin: 18px 0 10px; padding-bottom: 4px; border-bottom: 3px solid #111; }
+  h3 { font-size: 21px; margin-top: 18px; }
+  p, ul, ol { margin-bottom: 0.8em; }
+  li { margin-bottom: 0.35em; }
+  .rule { font-size: 20px; padding: 8px 0 8px 12px; margin: 16px 0; }
+
+  .twist { padding: 12px 14px 6px; margin: 4px 0 8px; }
+  .twist h3 { font-size: 22px; margin-bottom: 6px; }
+  .twist h3 .small { display: block; margin: 4px 0 0; line-height: 1.4; }
+  .twist li { margin-bottom: 8px; }
+  /* The twist box is repeated on the Toolkeeper's first page for print; once is enough on screen. */
+  .page[data-page='4'] .twist { display: none; }
+
+  /* Wires: each map followed by its own sentences, full width. */
+  .wgrid { grid-template-columns: 1fr; gap: 10px; }
+  .wcol { order: var(--o); }
+  .wmap { max-width: 440px; margin: 14px auto 0; width: 100%; }
+  .wtext { font-size: 1em; line-height: inherit; margin: 0 0 12px; padding: 10px 12px; background: #f2f2f2; border-radius: 6px; }
+  .wtext h4 { font-size: 18px; margin-bottom: 6px; }
+  .wtext li { margin-bottom: 8px; }
+
+  /* Keypad: three per row, glyphs scaled to the cell. */
+  .ggrid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gcell { padding: 8px 2px 6px; }
+  .gcell svg { width: 64%; height: auto; }
+  .gname { font-size: 16px; }
+  .gnum { font-size: 32px; }
+
+  /* Pulse */
+  .blink { max-width: none; }
+  .blink .segs { height: 58px; }
+  .blink .seg { font-size: 14px; padding: 0 2px; }
+  .blink figcaption { font-size: 15px; }
+  .ptable th, .ptable td, .gtable th, .gtable td, .ltable th, .ltable td { padding: 8px 8px; }
+  .ptable thead th, .gtable thead th, .ltable thead th { font-size: 16px; }
+  .ptable td { font-size: 17px; }
+  .ptable .seq { line-height: 1.7; }
+  .ptable .dash { margin: 0 0.15em; }
+  .ptable .freq { font-size: 24px; width: 5.2em; }
+
+  /* Edgework: diagram full width, lists stacked. */
+  .edge { width: 100%; }
+  .edgelist { grid-template-columns: 1fr; gap: 10px; }
+  .edgelist > div { padding: 8px 12px; }
+
+  /* Gyro */
+  .gyro-top { grid-template-columns: 1fr; gap: 4px; }
+  .dish { margin: 0 auto; }
+  .dish svg { width: 200px; margin: 0 auto; }
+  .dish figcaption { font-size: 15px; }
+  .gtable td { font-size: 18px; }
+  .gtable td:first-child { width: 36%; }
+
+  /* Tool lock */
+  .licons { gap: 8px; justify-content: space-between; }
+  .licon { flex: 1; padding: 10px 4px 6px; border-radius: 8px; }
+  .licon svg { width: 64px; height: 64px; }
+  .lname { font-size: 17px; }
+  .ltable tbody th, .ltable thead th:first-child { font-size: 16px; width: 1%; white-space: nowrap; }
+  .ltable th svg { width: 28px; height: 28px; display: block; margin: 0 0 2px; }
+  .ltable td { font-size: 19px; padding: 8px 4px; }
+  .ltable thead th:not(:first-child) { font-size: 16px; }
+}

@@ -1,5 +1,8 @@
 // Shared helpers for the printable pages (manual.html and print.html). Browser-only, no three.js.
 import { CLASSIC, checkWord, normaliseCode } from '../game/code';
+import { saveLang } from '../i18n/detect';
+import { LANGS, LANG_LABELS, htmlLang, type Lang } from '../i18n/lang';
+import { S } from './strings';
 
 /** SPEC Appendix C wire / lamp colours used for swatches. */
 export const SWATCH: Record<string, string> = {
@@ -21,13 +24,11 @@ export interface PageCode {
 }
 
 /** Read `?code=` from the URL. Missing or invalid: fall back to CLASSIC-00 with an on-screen note. */
-export function codeFromUrl(search = location.search): PageCode {
+export function codeFromUrl(search = location.search, lang: Lang = 'en'): PageCode {
   const raw = new URLSearchParams(search).get('code');
   const code = raw === null ? null : normaliseCode(raw);
   if (code) return { code, word: checkWord(code), note: null };
-  const note = raw === null || raw.trim() === ''
-    ? `No game code in the link, so this shows ${CLASSIC}. Open this page from the game's setup screen to print the pages for your code.`
-    : `"${raw}" is not a valid game code (codes look like FROST-27), so this shows ${CLASSIC}.`;
+  const note = raw === null || raw.trim() === '' ? S.noCode(CLASSIC, lang) : S.badCode(raw, CLASSIC, lang);
   return { code: CLASSIC, word: checkWord(CLASSIC), note };
 }
 
@@ -35,10 +36,32 @@ export function codeFromUrl(search = location.search): PageCode {
 export const swatch = (color: string, label = color) =>
   `<span class="sw"><i style="background:${SWATCH[color] ?? color}"></i>${esc(label)}</span>`;
 
-/** Screen-only instruction box (hidden when printing). */
-export function screenNote(lines: string[], warning: string | null): string {
+/** Links to the same page in each language, keeping every other URL parameter (code, …). */
+function langSwitcher(lang: Lang, search: string): string {
+  const links = LANGS.map((l) => {
+    const p = new URLSearchParams(search);
+    p.set('lang', l);
+    const label = esc(LANG_LABELS[l]);
+    return l === lang
+      ? `<b class="lang-cur" lang="${htmlLang(l)}">${label}</b>`
+      : `<a href="?${esc(p.toString())}" data-lang="${l}" lang="${htmlLang(l)}">${label}</a>`;
+  }).join(' · ');
+  return `<p class="langs">${esc(S.language[lang])}${lang === 'en' ? ':' : '：'} ${links}</p>`;
+}
+
+/** Screen-only instruction box (hidden when printing), with the language switcher. */
+export function screenNote(lines: string[], warning: string | null, lang: Lang, search = location.search): string {
   const warn = warning ? `<p class="warn">${esc(warning)}</p>` : '';
-  return `<div class="screen-only howto">${warn}${lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
+  return `<div class="screen-only howto">${langSwitcher(lang, search)}${warn}${lines.map((l) => `<p>${l}</p>`).join('')}</div>`;
+}
+
+/** Set <html lang> (drives the CJK font stack) and remember a language picked with the switcher. */
+export function applyLang(lang: Lang): void {
+  document.documentElement.lang = htmlLang(lang);
+  document.addEventListener('click', (ev) => {
+    const a = (ev.target as Element | null)?.closest?.('a[data-lang]');
+    if (a) saveLang(a.getAttribute('data-lang') as Lang);
+  });
 }
 
 /** Wait for every image on the page (used before printing and by tests). */

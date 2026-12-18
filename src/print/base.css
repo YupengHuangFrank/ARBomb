@@ -8,10 +8,27 @@ body {
   line-height: 1.35;
   color: #111;
 }
+/* Chinese: system fonts only (Windows, macOS/iOS, Android/Linux), picked by <html lang>. */
+:lang(zh-Hans) body {
+  font-family: 'Segoe UI', Arial, 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC',
+    'Noto Sans SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', sans-serif;
+  line-height: 1.45;
+}
+:lang(zh-Hant) body {
+  font-family: 'Segoe UI', Arial, 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans CJK TC', 'Noto Sans TC',
+    'Source Han Sans TC', sans-serif;
+  line-height: 1.45;
+}
+/* Language names in the switcher always use their own script's fonts. */
+.langs [lang='zh-Hans'] { font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; }
+.langs [lang='zh-Hant'] { font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans CJK TC', sans-serif; }
+/* Generated SVGs carry no font of their own: they inherit the page font. */
+.page svg { font-family: inherit; }
 h1, h2, h3, h4 { margin: 0 0 0.35em; line-height: 1.2; }
 p, ul, ol { margin: 0 0 0.5em; }
 ul, ol { padding-left: 1.3em; }
 .small { font-size: 8.5pt; color: #333; }
+figure { margin: 0; }
 
 .page {
   position: relative;
@@ -33,6 +50,7 @@ ul, ol { padding-left: 1.3em; }
   border-radius: 2px;
   vertical-align: -0.12em;
 }
+:lang(zh) .sw { margin: 0 0.15em; }
 
 @media screen {
   body { background: #7a7f87; padding: 16px 0 40px; }
@@ -47,6 +65,10 @@ ul, ol { padding-left: 1.3em; }
   }
   .howto p { margin: 0.25em 0; }
   .howto .warn { color: #a40000; font-weight: 700; }
+  .langs { font-size: 1.1em; }
+  .langs a, .langs b { display: inline-block; padding: 2px 4px; }
+  .langs a { color: #0b4fb3; }
+  .langs .lang-cur { border-bottom: 2px solid #111; }
 }
 
 @media print {

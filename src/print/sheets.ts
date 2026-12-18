@@ -1,53 +1,60 @@
 // Plates, tool cards and score sheet (SPEC 25.1): four landscape pages.
+// Plates and cards are camera-target images with English text baked in; only the text around them
+// is translated (Chinese names the cards as 保险丝（FUSE） so players can match the printed card).
 import { TOOLS } from '../game/types';
+import { TERM, toolLabel } from '../i18n/glossary';
+import type { Lang } from '../i18n/lang';
+import { roundLabel } from '../i18n/rules';
 import { esc } from './common';
+import { S } from './strings';
 
 const img = (name: string, alt: string, cls: string) =>
   `<img class="${cls}" src="./print/${name}.png" alt="${esc(alt)}" decoding="sync">`;
 
-function platePage(team: 'A' | 'B'): string {
-  return `<section class="page plate" data-page="plate-${team}">${img(`plate-${team.toLowerCase()}`, `Bomb plate ${team}`, 'plate-img')}</section>`;
+function platePage(team: 'A' | 'B', lang: Lang): string {
+  return `<section class="page plate" data-page="plate-${team}">${img(`plate-${team.toLowerCase()}`, S.plateAlt(team, lang), 'plate-img')}</section>`;
 }
 
-function cardsPage(): string {
-  const cards = TOOLS.map((t) => `<div class="card">${img(`card-${t.toLowerCase()}`, `${t} tool card`, 'card-img')}</div>`).join('');
+function cardsPage(lang: Lang): string {
+  const cards = TOOLS.map((t) => `<div class="card">${img(`card-${t.toLowerCase()}`, S.cardAlt(toolLabel(t, lang), lang), 'card-img')}</div>`).join('');
+  const names = lang === 'en' ? ''
+    : `<p>${esc(S.cardsNames[lang])}</p><ul class="cardnames">${TOOLS.map((t) => `<li>${esc(toolLabel(t, lang))}</li>`).join('')}</ul>`;
   return `<section class="page cards" data-page="cards">
   <div class="card-grid">${cards}</div>
   <aside class="card-side">
-    <h2>Tool cards</h2>
-    <p><b>Print this page twice, one copy per team.</b></p>
-    <p>Cut along the dashed lines.</p>
-    <p>The Toolkeeper keeps the cards and hands the Defuser the right one for the tool lock.</p>
+    <h2>${esc(S.cardsHead[lang])}</h2>
+    <p>${S.cardsTwice[lang]}</p>
+    <p>${esc(S.cardsCut[lang])}</p>
+    <p>${esc(S.cardsKeeper[lang])}</p>
+    ${names}
   </aside>
 </section>`;
 }
 
-function scorePage(code: string, word: string): string {
-  const cols = ['Seconds left', 'Strikes', '+30 first?'];
-  const head2 = [...cols, ...cols].map((c) => `<th>${c}</th>`).join('');
-  const rows = ['Round 1', 'Round 2', 'Round 3', 'Total'].map((r) =>
-    `<tr${r === 'Total' ? ' class="total"' : ''}><th>${r}</th>${'<td></td>'.repeat(6)}</tr>`).join('');
+function scorePage(code: string, word: string, lang: Lang): string {
+  const cols = [S.secondsLeft[lang], cap(TERM.strikes[lang]), S.firstBonus[lang]];
+  const head2 = [...cols, ...cols].map((c) => `<th>${esc(c)}</th>`).join('');
+  const rows = [1, 2, 3, 0].map((r) =>
+    `<tr${r === 0 ? ' class="total"' : ''}><th>${esc(r === 0 ? S.total[lang] : roundLabel(r, lang))}</th>${'<td></td>'.repeat(6)}</tr>`).join('');
+  const team = (t: string) => (lang === 'en' ? `${TERM.team.en} ${t}` : `${TERM.team[lang]} ${t}`);
   return `<section class="page score" data-page="score">
-  <h1>AR Bomb Defusal · Score sheet</h1>
+  <h1>${esc(S.scoreTitle[lang])}</h1>
   <div class="codebox">
-    <div><span class="lbl">Game code</span><span class="big">${esc(code)}</span></div>
-    <div><span class="lbl">Check word</span><span class="big">${esc(word)}</span></div>
+    <div><span class="lbl">${esc(TERM.gameCode[lang])}</span><span class="big">${esc(code)}</span></div>
+    <div><span class="lbl">${esc(TERM.checkWord[lang])}</span><span class="big">${esc(word)}</span></div>
   </div>
-  <p class="small">Every phone and every manual page must show this code and check word.</p>
+  <p class="small">${esc(S.scoreNote[lang])}</p>
   <table class="stable">
-    <thead><tr><th rowspan="2"></th><th colspan="3" class="team">Team A</th><th colspan="3" class="team">Team B</th></tr>
+    <thead><tr><th rowspan="2"></th><th colspan="3" class="team">${esc(team('A'))}</th><th colspan="3" class="team">${esc(team('B'))}</th></tr>
     <tr>${head2}</tr></thead>
     <tbody>${rows}</tbody>
   </table>
-  <ul class="scoring">
-    <li><b>Defused:</b> score = whole seconds left when the last module was solved.</li>
-    <li><b>Exploded</b> (three strikes, time ran out or aborted): score 0.</li>
-    <li><b>First team to defuse</b> in a round: +30. The end screen shows the time of the defuse to settle disputes.</li>
-    <li><b>Tie after 3 rounds:</b> fewer total strikes wins. Still tied: shared win.</li>
-  </ul>
+  <ul class="scoring">${S.scoring.map((s) => `<li>${s[lang]}</li>`).join('')}</ul>
 </section>`;
 }
 
-export function buildSheets(code: string, word: string): string {
-  return [platePage('A'), platePage('B'), cardsPage(), scorePage(code, word)].join('\n');
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function buildSheets(code: string, word: string, lang: Lang = 'en'): string {
+  return [platePage('A', lang), platePage('B', lang), cardsPage(lang), scorePage(code, word, lang)].join('\n');
 }
