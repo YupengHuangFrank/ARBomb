@@ -20,8 +20,8 @@ export interface Tracker {
   cardVisible(tool: Tool): boolean;
   /** Group that follows a card (for presentation feedback), or null. */
   cardGroup(tool: Tool): THREE.Group | null;
-  /** Exact world-space gravity direction (sim only); null in AR (use DeviceMotion). */
-  gravityWorld(): THREE.Vector3 | null;
+  /** Exact gravity direction in the camera frame, including the virtual phone tilt (sim only); null in AR (use DeviceMotion). */
+  gravityCamera(): THREE.Vector3 | null;
   start(): Promise<void>;
   stop(): void;
   debugInfo(): Record<string, unknown>;

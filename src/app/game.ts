@@ -1,13 +1,13 @@
 // The game controller: app state machine (SPEC 14), frame loop, input (18), tracking loss (16.3),
 // gravity (17), tool cards (11.5), effects (19.5), audio (20), persistence (21).
 import * as THREE from 'three';
-import { Gravity } from '../ar/gravity';
+import { Gravity, screenAngle } from '../ar/gravity';
 import type { Tracker } from '../ar/tracker';
 import { TrackerError } from '../ar/tracker';
 import { Synth } from '../audio/synth';
 import { setupRound } from '../game/bomb';
 import { ACTION_MODULE, RoundEngine, type Action, type GameEvent } from '../game/engine';
-import { GyroSim, type Vec2 } from '../game/gyro';
+import { GyroSim, phoneTilt, type Vec2, type Vec3 } from '../game/gyro';
 import { ringCentres } from '../game/modules/others';
 import { formatClock } from '../game/timer';
 import { TOOLS, type Answers, type Bomb, type ModuleId, type Round, type Team, type Tool } from '../game/types';
@@ -45,8 +45,11 @@ export class Game {
   private synth = new Synth();
   private gravity: Gravity | null = null;
   private gyro: GyroSim | null = null;
-  private gyroFixedG: THREE.Vector3 | null = null;
-  private gyroStartG: THREE.Vector3 | null = null; // −n_c captured at START, used if no motion data follows
+  private gyroFallback = false;                    // camera tilt mode (SPEC 17.8)
+  private gyroStartG: THREE.Vector3 | null = null; // −n_c captured at START: the level pose in camera tilt mode
+  private gyroBase: THREE.Vector3 | null = null;   // gravity (camera frame) when the phone was level (SPEC 17.4)
+  private gyroBaseSign = 1;
+  private gyroBaseAngle = 0;
   private gyroStartedAt = 0;
   private cards = new CardPresenter();
   private feedback = new Map<Tool, ToolFeedback>();
@@ -99,8 +102,9 @@ export class Game {
     this.engine = new RoundEngine(s.bomb, s.answers, loadRecord(this.key) ?? undefined);
     this.clockOffset = 0;
     this.gyro = this.bomb.gyro ? new GyroSim(ringCentres(this.bomb.gyro)) : null;
-    this.gyroFixedG = null;
+    this.gyroFallback = false;
     this.gyroStartG = null;
+    this.gyroBase = null;
     this.plateFoundAt = -1;
     this.calibrated = false;
     this.gravity?.resetCalibration();
@@ -201,8 +205,9 @@ export class Game {
     if (action.t === 'gyroStart' && this.gyro && !this.engine.progress.gyro.started) {
       this.gyro.resetBubble();
       this.gyroStartedAt = performance.now();
-      // Fallback (SPEC 17.7): capture g := −n_c at START; it is used only if no motion data arrives within 1 s.
+      // The phone pose at START counts as level (SPEC 17.4). −n_c is kept for camera tilt mode (17.8).
       this.gyroStartG = new THREE.Vector3(0, 0, -1).applyMatrix4(this.rotation()).normalize();
+      this.gyroBase = null;
     }
     if (action.t === 'gyroStepDone' && this.gyro) this.gyro.holdSec = 0;
     this.process(this.engine.act(action, now));
@@ -334,7 +339,7 @@ export class Game {
   private viewCtx(dt: number): ViewCtx {
     return {
       engine: this.engine, nowMs: performance.now(), dt, gyro: this.gyro,
-      gyroFallback: !!this.gyroFixedG, colourTags: this.opts.colourTags,
+      gyroFallback: this.gyroFallback, colourTags: this.opts.colourTags,
     };
   }
 
@@ -344,8 +349,11 @@ export class Game {
   }
 
   private rotation(): THREE.Matrix4 {
-    // bombRoot.matrix (SPEC 17.3): bombRoot sits directly in the scene, and matrixWorld lags until the next render.
-    const m = this.tracker!.bombRoot.matrix;
+    // Plate rotation in the camera frame (SPEC 17.3). bombRoot sits directly in the scene and matrixWorld lags until
+    // the next render, so use bombRoot.matrix. The MindAR camera stays at the origin; the sim camera orbits.
+    const cam = this.tracker!.camera;
+    cam.updateMatrixWorld();
+    const m = cam.matrixWorldInverse.clone().multiply(this.tracker!.bombRoot.matrix);
     const x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3();
     m.extractBasis(x, y, z);
     return new THREE.Matrix4().makeBasis(x.normalize(), y.normalize(), z.normalize());
@@ -364,19 +372,31 @@ export class Game {
   private updateGyro(dt: number) {
     const step = this.engine.gyroStep();
     if (!this.gyro || !this.engine.progress.gyro.started || this.engine.isSolved('gyro')) return;
-    let g: THREE.Vector3 | null = this.tracker!.gravityWorld() ?? this.gravity?.gCamera() ?? null;
-    // No motion data within 1 s of START → camera tilt mode.
-    if (!g && !this.gyroFixedG && performance.now() - this.gyroStartedAt > 1000) {
-      this.gyroFixedG = this.gyroStartG ?? new THREE.Vector3(0, 0, -1).applyMatrix4(this.rotation()).normalize();
+    const R = this.rotation();
+    const minusNormal = () => new THREE.Vector3(0, 0, -1).applyMatrix4(R).normalize();
+    let g: THREE.Vector3 | null = this.tracker!.gravityCamera() ?? this.gravity?.gCamera() ?? null;
+    // No motion data within 1 s of START → camera tilt mode: the plate (assumed flat) stands in for gravity.
+    if (!g && !this.gyroFallback && performance.now() - this.gyroStartedAt > 1000) {
+      this.gyroFallback = true;
+      this.gyroBase = this.gyroStartG ?? minusNormal();
     }
-    if (this.gyroFixedG) g = this.gyroFixedG;
+    if (this.gyroFallback) g = minusNormal();
     if (!g) return;
-    const gp = g.clone().applyMatrix4(this.rotation().transpose());
-    this.tilt = [gp.x, gp.y];
+    const sign = this.gravity?.sign ?? 1;
+    const angle = screenAngle();
+    // Level = the pose at START. A sign flip from late calibration turns the base too; a screen rotation re-zeroes.
+    if (this.gyroBase && !this.gyroFallback && sign !== this.gyroBaseSign) this.gyroBase.negate();
+    if (!this.gyroBase || angle !== this.gyroBaseAngle) this.gyroBase = g.clone();
+    this.gyroBaseSign = sign;
+    this.gyroBaseAngle = angle;
+    const v3 = (v: THREE.Vector3): Vec3 => [v.x, v.y, v.z];
+    const px = new THREE.Vector3(1, 0, 0).applyMatrix4(R), py = new THREE.Vector3(0, 1, 0).applyMatrix4(R);
+    this.tilt = phoneTilt(v3(this.gyroBase), v3(g), v3(px), v3(py));
     const ev = this.gyro.update(dt, this.tilt, step);
     if (ev.offDish) this.handleAction('gyro', { t: 'gyroOffDish' });
     if (ev.stepDone && step) this.handleAction('gyro', { t: 'gyroStepDone', ring: step.ring });
   }
+
 
   private updateCards(now: number) {
     const armed = this.phase === 'playing' && this.bomb.modules.includes('toollock') && !this.engine.isSolved('toollock');

@@ -1,12 +1,12 @@
 // SPEC 23 ?sim=1: virtual plate on a grey table, OrbitControls, keyboard controls.
-// L toggles plate lost; arrows tilt the plate (20°/s); 1–6 hold tool cards Fuse..Cutter in view.
+// L toggles plate lost; arrows tilt the virtual phone (20°/s); 1–6 hold tool cards Fuse..Cutter in view.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TOOLS, type Team, type Tool } from '../game/types';
 import type { Tracker } from './tracker';
 
 const TILT_RATE = (20 * Math.PI) / 180;
-const MAX_TILT = (35 * Math.PI) / 180;
+const MAX_TILT = (45 * Math.PI) / 180;
 
 export class SimTracker implements Tracker {
   readonly mode = 'sim' as const;
@@ -18,7 +18,7 @@ export class SimTracker implements Tracker {
   private controls: OrbitControls;
   private lost = false;
   private keys = new Set<string>();
-  private tilt = { x: 0, y: 0 };         // rotation about plate x (raises back) and y (raises right)
+  private tilt = { x: 0, y: 0 };         // virtual phone tilt: x = top edge down (ArrowUp), y = right edge down (ArrowRight)
   private last = performance.now();
   private cards = new Map<Tool, THREE.Group>();
   private held = new Set<Tool>();
@@ -99,10 +99,9 @@ export class SimTracker implements Tracker {
     if (k.has('ArrowDown')) this.tilt.x = Math.max(-MAX_TILT, this.tilt.x - step);
     if (k.has('ArrowRight')) this.tilt.y = Math.min(MAX_TILT, this.tilt.y + step);
     if (k.has('ArrowLeft')) this.tilt.y = Math.max(-MAX_TILT, this.tilt.y - step);
-    // Plate frame → world: z-up to y-up, then tilt (raise back edge: +x rotation; raise right edge: −y rotation).
+    // Plate frame → world: z-up to y-up. The plate stays flat; the arrows tilt the virtual phone (gravityCamera).
     this.plate.rotation.set(0, 0, 0);
-    this.plate.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0))
-      .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(this.tilt.x, -this.tilt.y, 0, 'XYZ')));
+    this.plate.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     this.plate.updateMatrixWorld(true);
     this.bombRoot.matrix.copy(this.plate.matrixWorld);
     this.bombRoot.matrixWorldNeedsUpdate = true;
@@ -115,7 +114,17 @@ export class SimTracker implements Tracker {
   cardVisible(t: Tool) { return this.held.has(t); }
   setCardHeld(t: Tool, held: boolean) { if (held) this.held.add(t); else this.held.delete(t); }
   cardGroup(t: Tool) { return this.cards.get(t) ?? null; }
-  gravityWorld() { return new THREE.Vector3(0, -1, 0); }
+  /**
+   * Gravity in the camera frame: world down seen from the orbit camera, then the virtual phone tilt. The phone turns
+   * by −x about its own x axis (top edge away, i.e. down) and +y about its y axis (right edge down); gravity in the
+   * phone frame turns the other way.
+   */
+  gravityCamera() {
+    this.camera.updateMatrixWorld();
+    const camQ = this.camera.getWorldQuaternion(new THREE.Quaternion());
+    const phone = new THREE.Quaternion().setFromEuler(new THREE.Euler(-this.tilt.x, this.tilt.y, 0, 'XYZ'));
+    return new THREE.Vector3(0, -1, 0).applyQuaternion(camQ.invert()).applyQuaternion(phone.invert());
+  }
   async start() {}
   stop() {
     window.removeEventListener('keydown', this.onKey);

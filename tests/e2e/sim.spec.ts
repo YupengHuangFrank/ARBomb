@@ -107,15 +107,14 @@ test('gyro START is idempotent: a second tap does not reset the bubble', async (
   await arm(page, 'sim=1&test=1&code=CLASSIC-00&team=A&round=3');
   await waitPhase(page, ['ready']);
   await page.evaluate(() => { const g = (window as any).__game; g.start(); g.act('gyro', { t: 'gyroStart' }); });
-  // Tilt right, then back to level, so the bubble moves a little and then rests.
+  // Tip the virtual phone's right edge down about 10° and keep it there: the bubble rolls right and rests.
   await page.keyboard.down('ArrowRight');
   await page.waitForTimeout(500);
   await page.keyboard.up('ArrowRight');
-  await page.keyboard.down('ArrowLeft');
-  await page.waitForTimeout(500);
-  await page.keyboard.up('ArrowLeft');
   await page.waitForTimeout(1500);
-  expect(Math.hypot(...((await state(page)).gyro.p as [number, number]))).toBeGreaterThan(0.05);
+  const rest = (await state(page)).gyro.p as [number, number];
+  expect(rest[0]).toBeGreaterThan(0.1); // downhill = screen right = plate +x from the default sim view
+  expect(Math.abs(rest[1])).toBeLessThan(0.1);
   const before = (await state(page)).gyro.p as [number, number];
   await page.evaluate(() => (window as any).__game.act('gyro', { t: 'gyroStart' }));
   const after = (await state(page)).gyro.p as [number, number];

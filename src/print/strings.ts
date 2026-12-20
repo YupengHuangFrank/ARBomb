@@ -165,9 +165,9 @@ export const S = {
     '拆彈手點模組上的<b>開始</b>按鈕（左前角）之前，氣泡固定在中央。先讀完這一頁；按開始之前不會出任何問題。'),
   gyroMoveHead: t('Moving the bubble', '移动气泡', '移動氣泡'),
   gyroMove: t(
-    'After START, tilt the paper. The bubble rises toward the <b>high side</b>, like a real spirit level.',
-    '按下开始按钮后，倾斜纸张。气泡会往<b>较高的一侧</b>移动，就像真正的水平仪一样。',
-    '按下開始按鈕後，傾斜紙張。氣泡會往<b>較高的一側</b>移動，就像真正的水平儀一樣。'),
+    'After START, tilt the <b>phone</b> and leave the paper flat. The bubble rolls toward the <b>low side</b>, like a marble in a bowl. However you hold the phone when you tap START counts as level. The more you tilt, the further it rolls; tilt too far and it rolls off.',
+    '按下开始按钮后，倾斜<b>手机</b>，纸张保持平放。气泡会像碗里的弹珠一样滚向<b>较低的一侧</b>。按开始时手机的角度就算水平。倾斜越多，滚得越远；倾斜太多就会滚出去。',
+    '按下開始按鈕後，傾斜<b>手機</b>，紙張保持平放。氣泡會像碗裡的彈珠一樣滾向<b>較低的一側</b>。按開始時手機的角度就算水平。傾斜越多，滾得越遠；傾斜太多就會滾出去。'),
   gyroRingHead: t('In the ring', '进入圆环', '進入圓環'),
   gyroRing: t(
     'The bubble is <b>in the ring</b> when it sits fully inside the coloured circle. Hold it there for the time in the table. Leaving the ring resets that ring\'s time to 0. An arc around the ring shows the progress. When a step is done, the module\'s light blinks once: go on to the next step.',

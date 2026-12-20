@@ -55,3 +55,8 @@ Choices not covered by `SPEC.md`, one line each: `date · section · decision ·
 - 2026-12-17 · 25.2 · Twist explanation moved into the twist-box heading; "Cut exactly one wire…" moved into the wires intro · frees page-1 space for bigger text
 - 2026-12-17 · 25.2 · Pulse blink diagram drawn as HTML boxes instead of SVG · labels stay readable when scaled on a phone and wrap in any language
 - 2026-12-17 · 26.3 · e2e renders a worst-case rule set (src/print/worstCase.ts) in all languages and asserts no overflow · guarantees fit for any code, including typed custom codes
+- 2026-12-20 · 11.4, 17 · Gyro follows the phone's tilt, not the paper's; the plate's pose sets only its turn on screen · phone testing: tracked plate tilt is a few degrees off and changes as the phone moves, so a flat paper did not read level and moving the phone moved the bubble (owner chose phone tilt)
+- 2026-12-20 · 11.4, 17.7 · Bubble rolls downhill like a marble in a bowl: rests at 2 · tilt (rim at 30°), spring 25, damping 8, instead of speeding up on any tilt · it kept rolling off and was too sensitive for the small dish (owner chose downhill)
+- 2026-12-20 · 17.4 · Level is the phone pose at START, taken again when the screen rotates · players hold the phone at any angle over the paper
+- 2026-12-20 · 23 · ?sim=1 arrow keys tilt the virtual phone (gravity in the camera frame) and the sim plate stays flat · matches the new control
+- 2026-12-20 · 25 · Manual page 5 "Moving the bubble" now says to tilt the phone · printed manuals from before this change need page 5 reprinted

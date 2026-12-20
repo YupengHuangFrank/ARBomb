@@ -30,7 +30,7 @@ A web page for phones. Two teams of three race to defuse their own bomb. In each
 
 - No networking, accounts, server, analytics or leaderboards.
 - No "jam" rule between teams and no "peek alarm" (both were open questions; they are out of scope).
-- No front camera, no A4 paper (Letter only). Languages: English, Simplified Chinese, Traditional Chinese (section 31). Portrait and landscape are both supported (17.8).
+- No front camera, no A4 paper (Letter only). Languages: English, Simplified Chinese, Traditional Chinese (section 31). Portrait and landscape are both supported (17.9).
 - No app-store app. It is a static website.
 - No face tracking, no world tracking (SLAM). Image tracking only.
 
@@ -338,7 +338,7 @@ Manual text: a 3-row table.
 
 **Interaction**:
 1. The bubble is locked at the centre until the Defuser taps the module's **START** button. This prevents strikes while the team is still reading.
-2. After START, physics runs (section 17). The bubble rises toward the high side of the plate, like a real spirit level.
+2. After START, physics runs (section 17). The Defuser tilts the **phone** (the paper stays flat). The bubble rolls toward the low side, like a marble in a bowl: the further the tilt from the pose held at START, the further from the centre it rests.
 3. "In ring" means the bubble centre is within 0.14 of the ring centre (ring radius 0.20 minus bubble radius 0.06).
 4. The hold timer counts only while the bubble is in the current step's ring. Leaving the ring resets it to 0. A progress arc around the ring shows hold progress.
 5. Completing a step blinks the LED once and advances to the next step. Completing all steps solves the module.
@@ -450,14 +450,17 @@ Each card anchor's group holds that tool's 3D model (hidden by default) for the 
 
 ## 17. Tilt and gravity (gyro module)
 
+The bubble follows the tilt of the **phone**, not of the paper. The paper stays flat on the table. Gravity comes from the phone's motion sensor; the tracked plate is used only for how it is turned on screen, because the plate's tracked tilt is a few degrees off and changes as the phone moves.
+
 1. Listen to `devicemotion`. `a = accelerationIncludingGravity`. Per the spec, at rest it points **away** from the Earth.
 2. Gravity direction in camera space: `g_c = −s · rot(θ) · a / |a|`, where s = +1 by default and rot(θ) turns the x/y components by the screen orientation angle θ (`screen.orientation.angle`, else `window.orientation`; 0 in portrait). Ignore samples with |a| < 4 or > 16 m/s².
-3. Plate rotation: R = the rotation part of `bombRoot.matrix` (normalise each of the three basis columns). Then `g_p = Rᵀ · g_c`.
-4. Tilt vector `t = (g_p.x, g_p.y)`. Low-pass it each frame: `tf += 0.25 · (t − tf)`. Deadzone: if |tf| < 0.03, use 0.
-5. **Sign calibration**: during the first 2.0 s after the plate is first found in a round (assumed flat on the table), average `dot(n_c, g_c)`, where `n_c = R · (0, 0, 1)` is the plate normal. If the mean is above +0.5, set s = −1 (the browser reports inverted values). If it is below −0.5, keep s = +1. Otherwise keep s = +1 and log "calibration uncertain" in debug mode.
-6. **Bubble physics** (dish coordinates aligned with plate x/y): `acc = −12 · tf − 3 · v`; `v += acc · dt`; `p += v · dt`, with dt clamped to 0.05 s. At a 10° tilt the bubble settles at about 0.7 dish radii per second.
-7. **Fallback with no motion data** (permission denied, desktop, or no events within 1 s of START): when START is tapped, capture `g_c := −n_c` once and keep it fixed. Show "Camera tilt mode" in small text under the dish. The game still works, but moving the phone also moves the bubble.
-8. **Portrait and landscape**: gravity is turned into the screen frame by the screen orientation angle; on rotation the AR view refits (MindAR `resize()` on resize, orientationchange and video resize, repeated after 150/400/1000 ms); physics continues. Sign calibration is kept across rotations.
+3. Plate rotation: R = the rotation part of the plate pose in the camera frame (`camera.matrixWorldInverse · bombRoot.matrix`; normalise each of the three basis columns). Plate axes in the camera frame: `x_c = R · (1, 0, 0)`, `y_c = R · (0, 1, 0)`, normal `n_c = R · (0, 0, 1)`.
+4. **Level** is the phone pose when START is tapped: `g_0` = the first `g_c` after START. If the screen orientation angle changes, take `g_0` again (the bubble then drifts back toward the centre). If calibration (5) flips s after START, negate `g_0`.
+5. **Sign calibration**: during the first 2.0 s after the plate is first found in a round (assumed flat on the table), average `dot(n_c, g_c)`. If the mean is above +0.5, set s = −1 (the browser reports inverted values). If it is below −0.5, keep s = +1. Otherwise keep s = +1 and log "calibration uncertain" in debug mode.
+6. **Phone tilt** (`phoneTilt` in `src/game/gyro.ts`): `e1` = camera x made perpendicular to `g_0` and normalised, `e2 = e1 × g_0` (about screen up). Screen tilt `s2 = (g_c · e1, g_c · e2)`, whose length is the sine of the tilt angle since START and which points downhill. Turn it into dish axes by the best-fit turn of the plate on screen: `c = x_c.x + y_c.y`, `d = x_c.y − y_c.x`, normalised; `t = (c · s2.x + d · s2.y, −d · s2.x + c · s2.y)`. Low-pass it each frame: `tf += 0.25 · (t − tf)`. Deadzone: if |tf| < 0.03, use 0.
+7. **Bubble physics** (dish coordinates aligned with plate x/y), a marble in a bowl: `acc = 25 · (2 · tf − p) − 8 · v`; `v += acc · dt`; `p += v · dt`, with dt clamped to 0.05 s. A steady tilt gives a steady position: 16° rests on a ring (0.55), and the rim (1.0) is at 30°, so only a tilt past about 30° rolls off.
+8. **Fallback with no motion data** (permission denied, desktop, or no events within 1 s of START): use `g_c := −n_c` live, with `g_0` = `−n_c` captured at START. Show "Camera tilt mode" in small text under the dish. The game works the same way, with more jitter.
+9. **Portrait and landscape**: gravity is turned into the screen frame by the screen orientation angle; on rotation the AR view refits (MindAR `resize()` on resize, orientationchange and video resize, repeated after 150/400/1000 ms); physics continues and level is taken again (4). Sign calibration is kept across rotations.
 
 ## 18. Tap rules (module focus)
 
@@ -527,7 +530,7 @@ The mute setting persists in localStorage.
 | Camera permission denied | Error: "Camera is blocked. Allow it for this site in your browser settings, then reload." with a Reload button |
 | No WebGL | Error: "This browser can't show 3D. Try Chrome or Safari." |
 | `targets.mind` fails to load | Error: "Game files are missing. Reload, or rebuild targets." |
-| Motion permission denied or unavailable | Gyro uses camera tilt mode (section 17.7). No error. |
+| Motion permission denied or unavailable | Gyro uses camera tilt mode (section 17.8). No error. |
 | Phone rotated | Plays normally. The camera view refits; tracking may drop for a moment while the phone turns. |
 | Tab hidden or phone locked | The timer keeps running (wall clock). On return, explode immediately if time is up. |
 | Wake lock | Request `navigator.wakeLock.request('screen')` in **playing**. Ignore failure. Re-request on `visibilitychange`. |
@@ -545,7 +548,7 @@ The mute setting persists in localStorage.
 
 | Param | Effect |
 | --- | --- |
-| `?sim=1` | No camera, no MindAR. Renders a virtual plate (textured with the plate art) on a grey table, with OrbitControls. The plate is always "tracked". Keys: L toggles plate lost; arrow keys tilt the plate (20°/s while held; this drives gravity directly for the gyro); 1 to 6 holds tool cards Fuse to Cutter "in view" while the key is held. |
+| `?sim=1` | No camera, no MindAR. Renders a virtual plate (textured with the plate art) on a grey table, with OrbitControls. The plate is always "tracked". Keys: L toggles plate lost; arrow keys tilt the virtual phone (20°/s while held, up to 45°; Up tips the top edge down, Right tips the right edge down; this drives gravity directly for the gyro, and orbiting the camera tilts it too); 1 to 6 holds tool cards Fuse to Cutter "in view" while the key is held. |
 | `?test=1` | Exposes `window.__game` (section 26.2). Allowed in any mode. |
 | `?debug=1` | Overlay with FPS, tracking states, calibration sign, tilt vector, and the **answer key** for every module. Never linked from the UI. |
 | `?code=…&team=…&round=…` | Pre-fills setup (used by tests). |
@@ -595,7 +598,7 @@ Six pages, printed twice (one copy per team). Every page has a header `{ROLE} ·
 - Invariants over 200 random codes × 6 bombs: never monochrome wires; batteries 0 to 4 with at most 3 per side; serial format; pulse in slot 2 or 5; slot 4 is the timer; exactly one correct answer per module.
 - Balance window (section 13) for 50 random codes.
 - Timer math: strikes at known times give the expected remaining time; the third strike explodes.
-- Gyro physics step: given a constant tilt, the bubble reaches the expected position within tolerance; off-dish detection works.
+- Gyro physics step: given a constant tilt, the bubble settles at 2 · tilt within tolerance; a steady 24° tilt never rolls off; off-dish detection works past 30°. Phone tilt: the downhill direction maps into dish axes for a plate turned on screen and a phone held at 45°, and does not change with errors in the plate's tracked tilt.
 - Tap targeting (section 18) as a pure function: given projected element positions and a tap point, it returns the nearest element within 48 px, or none.
 - Twists applied to the vectors below.
 
@@ -686,7 +689,7 @@ After each milestone: run all tests, update README, and add a line to `DECISIONS
 2. The bomb sits flat on the plate and stays put while you walk around it.
 3. The serial is readable only from behind; batteries are visible on both sides; ICE and VOX are on the front.
 4. The pulse lamp is visible only from the right side.
-5. Tilting the paper moves the bubble toward the high side. iPhone shows the motion permission prompt once.
+5. With the paper flat, tilting the phone rolls the bubble toward the low side and it rests there; holding the phone still keeps it still. iPhone shows the motion permission prompt once.
 6. Focus the wires module and tap each wire in turn from 30 cm away: the intended wire is chosen every time (section 18).
 7. Every tool card is detected within about 2 s when held 20–30 cm from the phone.
 8. Covering the plate with a hand shows "Plate out of view", the timer keeps running, and taps are ignored.

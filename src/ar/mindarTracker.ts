@@ -101,7 +101,7 @@ export class MindARTracker implements Tracker {
 
   cardVisible(t: Tool) { return !!this.cardAnchors.get(t)?.visible; }
   cardGroup(t: Tool) { return this.cardAnchors.get(t)?.group ?? null; }
-  gravityWorld() { return null; }
+  gravityCamera() { return null; }
 
   stop() {
     window.removeEventListener('resize', this.onViewportChange);

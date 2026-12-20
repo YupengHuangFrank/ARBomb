@@ -86,8 +86,9 @@ While playing:
   So does reaching 0:00.
 - **Tool lock**: the Defuser holds the right printed **tool card** in front of the camera and keeps
   it still for about a second. The bomb does not need to be in view at that moment.
-- **Gyro level**: tap the module's small **START** button first, then tilt the **paper** (not the
-  phone) to roll the bubble.
+- **Gyro level**: tap the module's small **START** button first, then tilt the **phone** (leave the
+  paper flat). The bubble rolls downhill like a marble in a bowl. However you hold the phone when you
+  tap START counts as level. About 15° of tilt reaches a ring; past about 30° it rolls off.
 - Need to give up? Press and hold **Hold to abort** for 2 seconds. That counts as an explosion.
 
 When the bomb is defused or explodes, the end screen shows the result. Write it on the score sheet,
@@ -109,7 +110,7 @@ then tap **Next round** (or **Same round, new bomb** to replay, or **Back to set
 | "The camera needs a secure (https) link" | Make sure the address starts with `https://`. |
 | "Camera is blocked" | Allow the camera for this site, then reload. Android Chrome: tap the icon left of the address, then Permissions, Camera, Allow. iPhone Safari: tap **aA** in the address bar, then Website Settings, Camera, Allow. |
 | The plate is never found | More light; flatten the paper; avoid shiny reflections; hold the phone 25 to 45 cm away; keep the other team's plate out of view. |
-| The bubble moves when I move the phone | Motion access was not allowed, so the game uses "Camera tilt mode". It still works. To get the real tilt back on iPhone, close the tab, open the link again, and tap **Allow** when asked. |
+| "Camera tilt mode" under the gyro dish | Motion access was not allowed, so the game reads the tilt from the camera instead. It still works, a little shakier. To use the motion sensor on iPhone, close the tab, open the link again, and tap **Allow** when asked. |
 | "Plate out of view" | Point the phone back at your plate. The clock keeps running and taps are ignored until the plate is back. |
 | The phone locked or I switched apps | The clock keeps running. Open the page again; the round continues where it was. |
 | Both phones disagree | Compare the check words. Fix the code on the phone that is different. |
@@ -156,7 +157,7 @@ Keep `three` at exactly `0.160.1` (MindAR imports `sRGBEncoding`, removed in r16
 Add these to the URL of `npm run dev` (for example `https://localhost:5173/?sim=1`):
 
 - `?sim=1`: whole game in a desktop browser with a virtual plate. Keys: **L** toggles plate lost,
-  **arrow keys** tilt the plate, **1 to 6** hold tool cards Fuse, Magnet, Torch, Key, Scanner, Cutter.
+  **arrow keys** tilt the virtual phone (for the gyro), **1 to 6** hold tool cards Fuse, Magnet, Torch, Key, Scanner, Cutter.
 - `?test=1`: exposes `window.__game` for Playwright.
 - `?debug=1`: overlay with FPS, tracking state, tilt and the answer key. Never linked from the UI.
 - `?code=FROST-27&team=B&round=2`: pre-fills the setup screen.
@@ -251,7 +252,7 @@ because the art and `targets.mind` are committed.
 2. The bomb sits flat on the plate and stays put while you walk around it.
 3. The serial is readable only from behind; batteries are visible on both sides; ICE and VOX are on the front.
 4. The pulse lamp is visible only from the right side.
-5. Tilting the paper moves the bubble toward the high side. iPhone shows the motion prompt once.
+5. With the paper flat, tilting the phone rolls the bubble toward the low side and it rests there. iPhone shows the motion prompt once.
 6. Select the wires module and tap each wire in turn from 30 cm away: the intended wire is chosen every time.
 7. Every tool card is detected within about 2 s when held 20 to 30 cm from the phone.
 8. Covering the plate with a hand shows "Plate out of view", the timer keeps running, and taps are ignored.
